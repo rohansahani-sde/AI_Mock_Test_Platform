@@ -1,337 +1,225 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import api from '../services/api';
-import {
-  Award,
-  Clock,
-  Code2,
-  CheckCircle2,
-  ArrowRight,
-  PlayCircle,
-  FileQuestion,
-  BarChart3,
-  RefreshCw,
-  Plus,
-  Terminal,
-  Activity,
-  Layers,
-  ChevronRight,
-} from 'lucide-react';
+import { useDashboardData } from '../hooks/useDashboardData';
+import { useAssessmentFilters } from '../hooks/useAssessmentFilters';
+import { formatRelativeDate } from '../utils/formatters';
+import PageHeader from '../components/dashboard/PageHeader';
+import StatCard from '../components/dashboard/StatCard';
+import ResumeBanner from '../components/dashboard/ResumeBanner';
+import ScoreTrendChart from '../components/dashboard/ScoreTrendChart';
+import TopicBars from '../components/dashboard/TopicBars';
+import FilterBar from '../components/dashboard/FilterBar';
+import AssessmentTable from '../components/dashboard/AssessmentTable';
+import EmptyState from '../components/dashboard/EmptyState';
+import { DashboardSkeleton } from '../components/dashboard/Skeletons';
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const [tests, setTests] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+  const {
+    assessments,
+    stats,
+    resumeAttempt,
+    topicBreakdown,
+    loading,
+    error,
+    lastUpdated,
+    retry,
+    deleteAssessment,
+  } = useDashboardData();
 
-  const fetchTests = async () => {
+  const filters = useAssessmentFilters(assessments);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleOpen = (item) => {
+    if (item.normalizedStatus === 'completed' || item.normalizedStatus === 'not_evaluated') {
+      navigate(`/test/${item.id}/result`);
+    } else {
+      navigate(`/test/${item.id}`);
+    }
+  };
+
+  const handleRetake = (item) => {
+    const params = new URLSearchParams({
+      role: item.role || '',
+      difficulty: item.difficulty || '',
+      testType: item.testType || '',
+    });
+    navigate(`/create?${params.toString()}`);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      setLoading(true);
-      const res = await api.get('/tests/my-tests');
-      setTests(res.data.tests || []);
-    } catch (err) {
-      console.error('Failed to fetch tests:', err);
+      await deleteAssessment(deleteTarget.id);
+      setDeleteTarget(null);
+    } catch {
+      // keep dialog open if delete fails
     } finally {
-      setLoading(false);
+      setDeleting(false);
     }
   };
 
-  useEffect(() => {
-    fetchTests();
-  }, []);
+  if (loading) {
+    return <DashboardSkeleton />;
+  }
 
-  const completedTests = tests.filter((t) => t.status === 'SUBMITTED');
-  const avgScore =
-    completedTests.length > 0
-      ? Math.round(
-        completedTests.reduce((acc, curr) => acc + (curr.percentage || 0), 0) /
-        completedTests.length
-      )
-      : 0;
-
-  const getDifficultyBadge = (diff) => {
-    switch (diff?.toUpperCase()) {
-      case 'EASY':
-        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      case 'MEDIUM':
-        return 'bg-amber-50 text-amber-700 border-amber-200';
-      case 'HARD':
-        return 'bg-rose-50 text-rose-700 border-rose-200';
-      default:
-        return 'bg-slate-100 text-slate-700 border-slate-200';
-    }
-  };
-
-  const getFormatBadge = (type) => {
-    switch (type) {
-      case 'MCQ':
-        return { label: 'MCQ Only', icon: FileQuestion, color: 'text-sky-700 bg-sky-50 border-sky-200' };
-      case 'DSA':
-        return { label: 'Only DSA', icon: Code2, color: 'text-indigo-700 bg-indigo-50 border-indigo-200' };
-      case 'MCQ_DSA':
-        return { label: 'MCQ + DSA', icon: Layers, color: 'text-[#0052FF] bg-blue-50 border-blue-200' };
-      default:
-        return { label: type, icon: FileQuestion, color: 'text-slate-600 bg-slate-100 border-slate-200' };
-    }
-  };
-
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-      {/* Hero Bento Card */}
-      <div className="bento-card p-6 sm:p-8 relative overflow-hidden bg-gradient-to-br from-white via-white to-blue-50/40">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-[#0052FF] text-xs font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0052FF]"></span>
-              <span>Engineering Assessment Studio</span>
-            </div>
-            <h1 className="font-display text-2xl sm:text-4xl text-slate-900 tracking-tight font-normal">
-              Ready to evaluate, {user?.name?.split(' ')[0] || 'Engineer'}?
-            </h1>
-            <p className="text-slate-600 text-xs sm:text-sm leading-relaxed max-w-xl">
-              Synthesize role-calibrated technical assessments spanning algorithm problem-solving,
-              system concepts, and live code execution under real interview constraints.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-            <Link
-              to="/create"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0052FF] hover:bg-[#0047E0] active:scale-[0.99] text-white font-semibold text-xs sm:text-sm shadow-xs transition-all cursor-pointer"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>New Assessment</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Subtle decorative mesh grid */}
-        <div className="absolute right-0 top-0 w-96 h-full bg-subtle-grid opacity-30 pointer-events-none"></div>
-      </div>
-
-      {/* Metrics Row (Bento Grid) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {/* Metric 1: Total */}
-        <div className="bento-card p-5 flex items-center justify-between">
-          <div className="space-y-1">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              Total Created
-            </p>
-            <p className="text-3xl font-extrabold text-slate-900 font-mono tracking-tight">
-              {tests.length}
-            </p>
-            <span className="inline-block text-[11px] font-medium text-slate-500">
-              Technical sessions recorded
-            </span>
-          </div>
-          <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-700">
-            <FileQuestion className="w-5 h-5" />
-          </div>
-        </div>
-
-        {/* Metric 2: Completed */}
-        <div className="bento-card p-5 flex items-center justify-between">
-          <div className="space-y-1">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              Completed
-            </p>
-            <p className="text-3xl font-extrabold text-slate-900 font-mono tracking-tight">
-              {completedTests.length}
-            </p>
-            <span className="inline-block text-[11px] font-medium text-emerald-700">
-              {tests.length > 0
-                ? `${Math.round((completedTests.length / tests.length) * 100)}% completion rate`
-                : 'Awaiting first test'}
-            </span>
-          </div>
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-        </div>
-
-        {/* Metric 3: Avg Score */}
-        <div className="bento-card p-5 flex items-center justify-between">
-          <div className="space-y-1">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              Average Score
-            </p>
-            <p className="text-3xl font-extrabold text-slate-900 font-mono tracking-tight">
-              {completedTests.length > 0 ? `${avgScore}%` : '—'}
-            </p>
-            <span className="inline-block text-[11px] font-medium text-blue-700">
-              {completedTests.length > 0
-                ? avgScore >= 70
-                  ? 'Strong benchmark level'
-                  : 'Practice recommended'
-                : 'Take test to calibrate'}
-            </span>
-          </div>
-          <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[#0052FF]">
-            <Award className="w-5 h-5" />
-          </div>
-        </div>
-      </div>
-
-      {/* Tests Section */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight font-sans">
-              Recent Assessments
-            </h2>
-            <p className="text-xs text-slate-500">
-              Manage your technical interview history, review feedback, or resume sessions
-            </p>
-          </div>
-
+  if (error) {
+    return (
+      <div className="max-w-lg mx-auto px-4 py-16">
+        <div className="rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 text-center space-y-3">
+          <h1 className="text-base font-semibold text-[var(--text-primary)]">
+            Unable to load dashboard
+          </h1>
+          <p className="text-[13px] text-[var(--text-secondary)]">{error}</p>
           <button
-            onClick={fetchTests}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 text-xs font-medium transition-colors shadow-2xs cursor-pointer"
+            type="button"
+            onClick={retry}
+            className="px-3.5 py-1.5 rounded-[var(--radius-control)] bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white text-[13px] font-medium transition-colors duration-150 cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            Retry
           </button>
         </div>
+      </div>
+    );
+  }
 
-        {loading ? (
-          /* Bento Skeletons */
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="bento-card p-5 space-y-4 animate-pulse">
-                <div className="flex justify-between items-center">
-                  <div className="h-5 w-24 bg-slate-100 rounded-full" />
-                  <div className="h-5 w-16 bg-slate-100 rounded-md" />
-                </div>
-                <div className="space-y-2">
-                  <div className="h-5 w-3/4 bg-slate-100 rounded" />
-                  <div className="h-3 w-1/3 bg-slate-100 rounded" />
-                </div>
-                <div className="pt-4 border-t border-slate-100 flex justify-between items-center">
-                  <div className="h-4 w-20 bg-slate-100 rounded" />
-                  <div className="h-8 w-20 bg-slate-100 rounded-lg" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : tests.length === 0 ? (
-          /* Empty State */
-          <div className="bento-card py-16 px-6 text-center space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center mx-auto">
-              <Terminal className="w-7 h-7 stroke-[2]" />
-            </div>
-            <div className="space-y-1.5 max-w-sm mx-auto">
-              <h3 className="text-base font-bold text-slate-900">No mock assessments yet</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Generate an engineering assessment tailored to your preferred role, difficulty bar, and coding format.
+  const lastAttemptInfo = formatRelativeDate(stats.lastAttemptDate);
+  const deltaText =
+    stats.avgDelta !== null
+      ? `${stats.avgDelta >= 0 ? '+' : ''}${stats.avgDelta}% vs previous 3`
+      : null;
+
+  return (
+    <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+      <PageHeader displayName={user?.name} lastUpdated={lastUpdated} />
+
+      {assessments.length === 0 ? (
+        <EmptyState />
+      ) : (
+        <>
+          <ResumeBanner attempt={resumeAttempt} />
+
+          {/* Stats Row */}
+          <section
+            aria-label="Summary metrics"
+            className="grid grid-cols-2 lg:grid-cols-4 gap-3"
+          >
+            <StatCard
+              label="Assessments taken"
+              value={stats.totalCount}
+              subtext={
+                stats.evaluatedCount !== stats.totalCount
+                  ? `${stats.evaluatedCount} evaluated`
+                  : null
+              }
+            />
+            <StatCard
+              label="Average score"
+              value={stats.avgScore !== null ? `${stats.avgScore}%` : '--'}
+              subtext={deltaText}
+              sparklinePoints={stats.trendPoints}
+            />
+            <StatCard
+              label="Best score"
+              value={stats.bestScore !== null ? `${stats.bestScore}%` : '--'}
+            />
+            <StatCard
+              label="Last attempt"
+              value={lastAttemptInfo.relative}
+              title={lastAttemptInfo.absolute}
+            />
+          </section>
+
+          {/* Performance Overview */}
+          <section
+            aria-label="Performance overview"
+            className="grid grid-cols-1 lg:grid-cols-2 gap-3"
+          >
+            <ScoreTrendChart points={stats.trendPoints} />
+            <TopicBars topics={topicBreakdown} />
+          </section>
+
+          {/* Assessment History */}
+          <section aria-label="Assessment history" className="space-y-3">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+              Assessments
+            </h2>
+
+            <FilterBar
+              search={filters.search}
+              onSearchChange={filters.setSearch}
+              roleFilter={filters.roleFilter}
+              onRoleChange={filters.setRoleFilter}
+              difficultyFilter={filters.difficultyFilter}
+              onDifficultyChange={filters.setDifficultyFilter}
+              statusFilter={filters.statusFilter}
+              onStatusChange={filters.setStatusFilter}
+              sortBy={filters.sortBy}
+              onSortChange={filters.setSortBy}
+              roles={filters.roles}
+            />
+
+            <AssessmentTable
+              items={filters.paginated}
+              page={filters.page}
+              totalPages={filters.totalPages}
+              totalFiltered={filters.filtered.length}
+              onPageChange={filters.setPage}
+              onOpen={handleOpen}
+              onRetake={handleRetake}
+              onDelete={setDeleteTarget}
+              hasActiveFilters={filters.hasActiveFilters}
+              onResetFilters={filters.resetFilters}
+            />
+          </section>
+        </>
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      {deleteTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30"
+        >
+          <div className="w-full max-w-sm rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 space-y-4">
+            <div className="space-y-1">
+              <h3
+                id="delete-dialog-title"
+                className="text-sm font-semibold text-[var(--text-primary)]"
+              >
+                Delete assessment
+              </h3>
+              <p className="text-[13px] text-[var(--text-secondary)]">
+                Delete <span className="font-medium text-[var(--text-primary)]">{deleteTarget.displayTitle}</span>? This removes the assessment and its attempt history.
               </p>
             </div>
-            <Link
-              to="/create"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0052FF] hover:bg-[#0047E0] text-white text-xs font-semibold shadow-xs transition-all cursor-pointer"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>Create First Assessment</span>
-            </Link>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+                className="px-3 py-1.5 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[13px] font-medium text-[var(--text-secondary)] transition-colors duration-150 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmDelete}
+                disabled={deleting}
+                className="px-3 py-1.5 rounded-[var(--radius-control)] bg-[var(--semantic-incorrect-text)] hover:opacity-90 text-white text-[13px] font-medium transition-opacity duration-150 disabled:opacity-50 cursor-pointer"
+              >
+                {deleting ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
           </div>
-        ) : (
-          /* Assessment Cards Grid */
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {tests.map((test) => {
-              const formatInfo = getFormatBadge(test.testType);
-              const FormatIcon = formatInfo.icon;
-              const isSubmitted = test.status === 'SUBMITTED';
-
-              return (
-                <div
-                  key={test.id}
-                  className="bento-card p-5 flex flex-col justify-between gap-4 group"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${formatInfo.color}`}
-                      >
-                        <FormatIcon className="w-3 h-3" />
-                        {formatInfo.label}
-                      </span>
-
-                      <span
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold border uppercase tracking-wider font-mono ${getDifficultyBadge(
-                          test.difficulty
-                        )}`}
-                      >
-                        {test.difficulty}
-                      </span>
-                    </div>
-
-                    <div>
-                      <h3 className="font-bold text-slate-900 text-base line-clamp-1 group-hover:text-[#0052FF] transition-colors">
-                        {test.title}
-                      </h3>
-                      <p className="text-xs text-slate-500 font-medium mt-0.5">{test.role}</p>
-                    </div>
-
-                    <div className="flex items-center gap-4 text-xs text-slate-500 pt-2 border-t border-slate-100">
-                      <div className="flex items-center gap-1.5 font-mono text-[11px]">
-                        <FileQuestion className="w-3.5 h-3.5 text-slate-400" />
-                        <span>{test.questionCount} Questions</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 font-mono text-[11px]">
-                        <Clock className="w-3.5 h-3.5 text-slate-400" />
-                        <span>{test.durationMinutes}m duration</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 flex items-center justify-between border-t border-slate-100">
-                    <div>
-                      {isSubmitted ? (
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-lg font-bold font-mono text-slate-900">
-                            {test.percentage}%
-                          </span>
-                          <span className="text-[11px] font-mono text-slate-500">
-                            ({test.score}/{test.totalScore} pts)
-                          </span>
-                        </div>
-                      ) : (
-                        <span
-                          className={`text-[11px] font-semibold font-mono px-2 py-0.5 rounded-md border ${test.status === 'IN_PROGRESS'
-                            ? 'bg-amber-50 text-amber-700 border-amber-200'
-                            : 'bg-slate-100 text-slate-600 border-slate-200'
-                            }`}
-                        >
-                          {test.status === 'IN_PROGRESS' ? 'In Progress' : 'Not Started'}
-                        </span>
-                      )}
-                    </div>
-
-                    <div>
-                      {isSubmitted ? (
-                        <Link
-                          to={`/test/${test.id}/result`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 transition-colors"
-                        >
-                          <BarChart3 className="w-3.5 h-3.5 text-[#0052FF]" />
-                          <span>Review</span>
-                        </Link>
-                      ) : (
-                        <Link
-                          to={`/test/${test.id}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0052FF] hover:bg-[#0047E0] text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
-                        >
-                          <PlayCircle className="w-3.5 h-3.5" />
-                          <span>{test.status === 'IN_PROGRESS' ? 'Resume' : 'Start'}</span>
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </main>
   );
 }

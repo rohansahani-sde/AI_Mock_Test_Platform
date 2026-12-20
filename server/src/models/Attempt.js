@@ -78,6 +78,17 @@ const attemptSchema = new mongoose.Schema(
       default: 0,
     },
 
+    evaluationStatus: {
+      type: String,
+      enum: ["evaluated", "not_evaluated"],
+      default: "evaluated",
+    },
+
+    evaluatedAt: {
+      type: Date,
+      default: null,
+    },
+
     startedAt: {
       type: Date,
       default: null,

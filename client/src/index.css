@@ -5,13 +5,56 @@
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
 
-  --color-canvas: #FAFAFA;
-  --color-slate-headline: #0F172A;
-  --color-electric-50: #EEF4FF;
-  --color-electric-100: #D9E6FF;
-  --color-electric-500: #0052FF;
-  --color-electric-600: #0047E0;
-  --color-electric-700: #003BB8;
+  --color-canvas: #F6F7F9;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F1F3F6;
+  --color-border-subtle: #E2E5EB;
+  --color-border-strong: #CBD2DC;
+  --color-slate-headline: #111418;
+  --color-text-primary: #111418;
+  --color-text-secondary: #4B5563;
+  --color-text-muted: #6B7280;
+  --color-electric-50: #EEF2FF;
+  --color-electric-100: #E0E7FF;
+  --color-electric-500: #254EDB;
+  --color-electric-600: #1D40B8;
+  --color-electric-700: #163394;
+  --color-accent: #254EDB;
+  --color-accent-hover: #1D40B8;
+  --color-correct-bg: #ECFDF5;
+  --color-correct-border: #A7F3D0;
+  --color-correct-text: #047857;
+  --color-warn-bg: #FFFBEB;
+  --color-warn-border: #FDE68A;
+  --color-warn-text: #B45309;
+  --color-incorrect-bg: #FEF2F2;
+  --color-incorrect-border: #FECACA;
+  --color-incorrect-text: #B91C1C;
+  --radius-card: 0.5rem;
+}
+
+:root {
+  --surface-canvas: #F6F7F9;
+  --surface-card: #FFFFFF;
+  --surface-muted: #F1F3F6;
+  --border-subtle: #E2E5EB;
+  --border-strong: #CBD2DC;
+  --text-primary: #111418;
+  --text-secondary: #4B5563;
+  --text-muted: #6B7280;
+  --accent-primary: #254EDB;
+  --accent-primary-hover: #1D40B8;
+  --semantic-correct-bg: #ECFDF5;
+  --semantic-correct-border: #A7F3D0;
+  --semantic-correct-text: #047857;
+  --semantic-warn-bg: #FFFBEB;
+  --semantic-warn-border: #FDE68A;
+  --semantic-warn-text: #B45309;
+  --semantic-incorrect-bg: #FEF2F2;
+  --semantic-incorrect-border: #FECACA;
+  --semantic-incorrect-text: #B91C1C;
+  --radius-surface: 8px;
+  --radius-control: 6px;
 }
 
 @layer base {
@@ -43,6 +86,18 @@
 
 .font-mono-code {
   font-family: "JetBrains Mono", monospace;
+}
+
+.font-mono-nolig {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+.result-surface {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-surface);
 }
 
 /* Subtle modern SaaS background grid */

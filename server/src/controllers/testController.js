@@ -1,5 +1,6 @@
 const {
     generateMCQ,
+    generateMCQBatch,
     generateDSA,
     executeCode,
     verifySolution,
@@ -8,6 +9,7 @@ const {
 const Test = require("../models/Test");
 const Question = require("../models/Question");
 const Attempt = require("../models/Attempt");
+const QuestionReport = require("../models/QuestionReport");
 
 // Role-specific suggested topics
 const ROLE_TOPICS = {
@@ -171,52 +173,89 @@ async function generateTest(req, res) {
         }
 
         const generatedQuestions = [];
+        const reusedQuestionIds = [];
 
-        // Generate MCQs in parallel batches to speed up response
-        const mcqPromises = [];
-        for (let i = 0; i < mcqTarget; i++) {
-            const currentTopic = topic || getTopicForIndex(role, i);
-            mcqPromises.push(
-                generateMCQ({
+        // 1. Question Bank Reuse: find questions this user hasn't seen yet
+        const userTests = await Test.find({ userId: req.user._id }).select("questionIds").lean();
+        const seenIds = userTests.flatMap((t) => t.questionIds || []);
+
+        const reusedMcqs = mcqTarget > 0
+            ? await Question.find({
+                type: "MCQ",
+                role,
+                difficulty: normDiff,
+                _id: { $nin: seenIds },
+            }).limit(mcqTarget)
+            : [];
+        reusedMcqs.forEach((q) => reusedQuestionIds.push(q._id));
+
+        const mcqNeeded = mcqTarget - reusedMcqs.length;
+        if (mcqNeeded > 0) {
+            const batchTopic = topic || getTopicForIndex(role, 0);
+            try {
+                const batchRes = await generateMCQBatch({
                     role,
                     difficulty: normDiff,
-                    topic: currentTopic,
-                }).catch((err) => {
-                    console.warn(`MCQ gen failed for topic ${currentTopic}, retrying with fallback`, err.message);
-                    return generateMCQ({
-                        role,
-                        difficulty: normDiff,
-                        topic: "General Programming",
-                    });
-                })
-            );
-        }
-
-        const mcqResults = await Promise.all(mcqPromises);
-
-        for (const resItem of mcqResults) {
-            if (resItem && resItem.question) {
-                const q = resItem.question;
-                generatedQuestions.push({
-                    type: "MCQ",
-                    title: q.question,
-                    description: q.question,
-                    role: q.role || role,
-                    difficulty: q.difficulty || normDiff,
-                    topics: q.topic ? [q.topic] : [topic || "General"],
-                    options: q.options || [],
-                    correctAnswer: q.correct_answer ?? 0,
-                    explanation: q.explanation || "",
-                    starterCode: {},
-                    generatedByAI: true,
-                    aiModel: "groq",
+                    topic: batchTopic,
+                    count: mcqNeeded,
                 });
+                for (const q of batchRes?.questions || []) {
+                    generatedQuestions.push({
+                        type: "MCQ",
+                        title: q.question,
+                        description: q.question,
+                        role: q.role || role,
+                        difficulty: q.difficulty || normDiff,
+                        topics: q.topic ? [q.topic] : [batchTopic],
+                        options: q.options || [],
+                        correctAnswer: q.correct_answer ?? 0,
+                        explanation: q.explanation || "",
+                        starterCode: {},
+                        generatedByAI: true,
+                        aiModel: "groq",
+                    });
+                }
+            } catch (batchErr) {
+                console.warn("Batch MCQ gen failed, falling back to single MCQ:", batchErr.message);
+                const fallbackRes = await generateMCQ({
+                    role,
+                    difficulty: normDiff,
+                    topic: batchTopic,
+                });
+                if (fallbackRes?.question) {
+                    const q = fallbackRes.question;
+                    generatedQuestions.push({
+                        type: "MCQ",
+                        title: q.question,
+                        description: q.question,
+                        role: q.role || role,
+                        difficulty: q.difficulty || normDiff,
+                        topics: q.topic ? [q.topic] : [batchTopic],
+                        options: q.options || [],
+                        correctAnswer: q.correct_answer ?? 0,
+                        explanation: q.explanation || "",
+                        starterCode: {},
+                        generatedByAI: true,
+                        aiModel: "groq",
+                    });
+                }
             }
         }
 
-        // Generate DSA questions
+        // 2. DSA Question Bank Reuse + AI Generation for remaining
+        const reusedDsas = dsaTarget > 0
+            ? await Question.find({
+                type: "DSA",
+                role,
+                difficulty: normDiff,
+                _id: { $nin: seenIds },
+            }).limit(dsaTarget)
+            : [];
+        reusedDsas.forEach((q) => reusedQuestionIds.push(q._id));
+
+        const dsaNeeded = dsaTarget - reusedDsas.length;
         const dsaPromises = [];
-        for (let j = 0; j < dsaTarget; j++) {
+        for (let j = 0; j < dsaNeeded; j++) {
             const currentDsaTopic = getDSATopicForIndex(j);
             dsaPromises.push(
                 generateDSA({
@@ -239,12 +278,18 @@ async function generateTest(req, res) {
         for (const resItem of dsaResults) {
             if (resItem && resItem.question) {
                 const q = resItem.question;
-                // Build test cases from examples
-                const testCases = (q.examples || []).map((ex) => ({
-                    input: ex.input || "",
-                    expectedOutput: ex.output || "",
-                    isHidden: false,
-                }));
+                // Build test cases from q.test_cases (3 shown + 12 hidden) or fallback to examples
+                const testCases = (q.test_cases && q.test_cases.length > 0)
+                    ? q.test_cases.map((tc) => ({
+                        input: tc.input || "",
+                        expectedOutput: tc.expected_output || tc.expectedOutput || "",
+                        isHidden: Boolean(tc.is_hidden ?? tc.isHidden),
+                    }))
+                    : (q.examples || []).map((ex) => ({
+                        input: ex.input || "",
+                        expectedOutput: ex.output || "",
+                        isHidden: false,
+                    }));
 
                 generatedQuestions.push({
                     type: "DSA",
@@ -274,8 +319,10 @@ async function generateTest(req, res) {
         }
 
         // Save questions
-        const savedQuestions = await Question.insertMany(generatedQuestions);
-        const questionIds = savedQuestions.map((q) => q._id);
+        const savedQuestions = generatedQuestions.length > 0
+            ? await Question.insertMany(generatedQuestions)
+            : [];
+        const questionIds = [...reusedQuestionIds, ...savedQuestions.map((q) => q._id)];
 
         const test = await Test.create({
             userId: req.user._id,
@@ -321,10 +368,7 @@ async function getTestById(req, res) {
     try {
         const { id } = req.params;
 
-        const test = await Test.findOne({
-            _id: id,
-            userId: req.user._id,
-        }).populate("questionIds");
+        const test = await Test.findById(id).populate("questionIds");
 
         if (!test) {
             return res.status(404).json({
@@ -333,13 +377,23 @@ async function getTestById(req, res) {
             });
         }
 
-        // If test is not submitted yet, sanitize questions so user cannot see MCQ answers in devtools
+        if (test.userId.toString() !== req.user._id.toString()) {
+            return res.status(403).json({
+                success: false,
+                message: "You do not have access to this assessment",
+            });
+        }
+
+        // If test is not submitted yet, sanitize questions so user cannot see MCQ answers or hidden DSA test cases in devtools
         const isSubmitted = test.status === "SUBMITTED";
         const sanitizedQuestions = test.questionIds.map((q) => {
             const qObj = q.toObject();
             if (!isSubmitted && qObj.type === "MCQ") {
                 delete qObj.correctAnswer;
                 delete qObj.explanation;
+            }
+            if (!isSubmitted && qObj.type === "DSA" && Array.isArray(qObj.testCases)) {
+                qObj.testCases = qObj.testCases.filter((tc) => !tc.isHidden);
             }
             return qObj;
         });
@@ -367,15 +421,19 @@ async function startTest(req, res) {
     try {
         const { id } = req.params;
 
-        const test = await Test.findOne({
-            _id: id,
-            userId: req.user._id,
-        });
+        const test = await Test.findById(id);
 
         if (!test) {
             return res.status(404).json({
                 success: false,
                 message: "Test not found",
+            });
+        }
+
+        if (test.userId.toString() !== req.user._id.toString()) {
+            return res.status(403).json({
+                success: false,
+                message: "You do not have access to this assessment",
             });
         }
 
@@ -409,16 +467,108 @@ async function startTest(req, res) {
 
 /**
  * RUN CODE (Candidate testing DSA code before submission)
+ * Supports:
+ * - mode: "testcases" (with questionId) -> runs against all 15 test cases (3 shown + 12 hidden)
+ * - mode: "custom" (or no questionId) -> runs against custom stdin
  */
 async function runCode(req, res) {
     try {
         const { id } = req.params;
-        const { code, language = "python", input } = req.body;
+        const { code, language = "python", input, expectedOutput, questionId, mode = "custom" } = req.body;
 
         if (!code) {
             return res.status(400).json({
                 success: false,
                 message: "Code is required",
+            });
+        }
+
+        if (mode === "testcases" && questionId) {
+            const test = await Test.findOne({ _id: id, userId: req.user._id });
+            if (!test) {
+                return res.status(404).json({ success: false, message: "Test not found" });
+            }
+
+            const question = await Question.findById(questionId);
+            if (!question) {
+                return res.status(404).json({ success: false, message: "Question not found" });
+            }
+
+            const testCases = (question.testCases && question.testCases.length > 0)
+                ? question.testCases
+                : (question.examples || []).map((ex) => ({
+                    input: ex.input || "",
+                    expectedOutput: ex.output || "",
+                    isHidden: false,
+                }));
+
+            if (testCases.length === 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: "No test cases available for this question",
+                });
+            }
+
+            const verifyRes = await verifySolution({
+                code,
+                language,
+                testCases: testCases.map((tc) => ({
+                    input: tc.input || "",
+                    expected_output: tc.expectedOutput || "",
+                })),
+                timeoutSeconds: 5,
+            });
+
+            let shownTotal = 0;
+            let shownPassed = 0;
+            let hiddenTotal = 0;
+            let hiddenPassed = 0;
+
+            const sanitizedResults = (verifyRes.results || []).map((r, idx) => {
+                const isHidden = Boolean(testCases[idx]?.isHidden);
+                if (isHidden) {
+                    hiddenTotal += 1;
+                    if (r.success) hiddenPassed += 1;
+                    return {
+                        index: idx + 1,
+                        isHidden: true,
+                        success: r.success,
+                        timed_out: r.timed_out,
+                        error: r.timed_out ? "Time Limit Exceeded" : (r.success ? null : (r.error === "Output mismatch" ? "Wrong Answer" : r.error)),
+                    };
+                } else {
+                    shownTotal += 1;
+                    if (r.success) shownPassed += 1;
+                    return {
+                        index: idx + 1,
+                        isHidden: false,
+                        input: r.input,
+                        expected: r.expected,
+                        actual: r.actual,
+                        success: r.success,
+                        timed_out: r.timed_out,
+                        error: r.error,
+                    };
+                }
+            });
+
+            const total = verifyRes.total || testCases.length;
+            const passed = verifyRes.passed || 0;
+
+            return res.status(200).json({
+                success: true,
+                mode: "testcases",
+                summary: {
+                    total,
+                    passed,
+                    failed: total - passed,
+                    shownTotal,
+                    shownPassed,
+                    hiddenTotal,
+                    hiddenPassed,
+                    isAllPassed: Boolean(verifyRes.is_all_passed),
+                },
+                results: sanitizedResults,
             });
         }
 
@@ -429,9 +579,19 @@ async function runCode(req, res) {
             timeoutSeconds: 5,
         });
 
+        let matched = null;
+        if (typeof expectedOutput === "string" && expectedOutput.trim().length > 0 && result.success) {
+            const norm = (s) => s.replace(/\r\n/g, "\n").trim().split("\n").map((l) => l.trim()).join("\n");
+            matched = norm(result.stdout || "") === norm(expectedOutput);
+        }
+
         return res.status(200).json({
             success: true,
-            result,
+            mode: "custom",
+            result: {
+                ...result,
+                matched,
+            },
         });
     } catch (error) {
         console.error("Run code error:", error.response?.data || error.message);
@@ -474,6 +634,7 @@ async function submitTest(req, res) {
 
         let totalScore = 0;
         let score = 0;
+        let hasEvaluationError = false;
         const evaluatedAnswers = [];
 
         for (const question of test.questionIds) {
@@ -483,7 +644,10 @@ async function submitTest(req, res) {
             totalScore += qPoints;
 
             if (question.type === "MCQ") {
-                const selectedOption = userAns.selectedOption !== undefined ? parseInt(userAns.selectedOption) : null;
+                const parsedOpt = (userAns.selectedOption !== undefined && userAns.selectedOption !== null)
+                    ? parseInt(userAns.selectedOption, 10)
+                    : null;
+                const selectedOption = Number.isNaN(parsedOpt) ? null : parsedOpt;
                 const isCorrect = selectedOption !== null && selectedOption === question.correctAnswer;
                 const points = isCorrect ? qPoints : 0;
                 score += points;
@@ -535,6 +699,7 @@ async function submitTest(req, res) {
                             }
                         } catch (execErr) {
                             console.warn("DSA verification error during test submission:", execErr.message);
+                            hasEvaluationError = true;
                             executionResult = { error: execErr.message, passed: 0, total: testCases.length };
                         }
                     } else {
@@ -560,6 +725,8 @@ async function submitTest(req, res) {
 
         const percentage = totalScore > 0 ? Math.round((score / totalScore) * 100) : 0;
         const submittedAt = new Date();
+        const evaluationStatus = hasEvaluationError ? "not_evaluated" : "evaluated";
+        const evaluatedAt = hasEvaluationError ? null : submittedAt;
 
         // Create or update Attempt
         const attempt = await Attempt.create({
@@ -569,6 +736,8 @@ async function submitTest(req, res) {
             score,
             totalScore,
             percentage,
+            evaluationStatus,
+            evaluatedAt,
             startedAt: test.startedAt || new Date(),
             submittedAt,
         });
@@ -604,6 +773,7 @@ async function submitTest(req, res) {
 async function getMyTests(req, res) {
     try {
         const tests = await Test.find({ userId: req.user._id })
+            .populate("questionIds", "topics type")
             .sort({ createdAt: -1 })
             .lean();
 
@@ -621,6 +791,30 @@ async function getMyTests(req, res) {
 
         const formattedTests = tests.map((t) => {
             const att = attemptMap[t._id.toString()];
+            const hasExecutionError = Boolean(
+                att?.answers?.some((a) => a.executionResult && a.executionResult.error)
+            );
+            const evaluationStatus = !att
+                ? (t.status === "SUBMITTED" ? "not_evaluated" : null)
+                : (att.evaluationStatus === "not_evaluated" || hasExecutionError ? "not_evaluated" : "evaluated");
+
+            // Build per-topic accuracy for evaluated attempts
+            const topicStats = {};
+            if (att && evaluationStatus === "evaluated" && Array.isArray(t.questionIds)) {
+                const qTopicMap = {};
+                t.questionIds.forEach((q) => {
+                    qTopicMap[q._id.toString()] = q.topics && q.topics.length > 0 ? q.topics : ["General"];
+                });
+                att.answers.forEach((ans) => {
+                    const topics = qTopicMap[ans.questionId.toString()] || ["General"];
+                    topics.forEach((topic) => {
+                        if (!topicStats[topic]) topicStats[topic] = { total: 0, correct: 0 };
+                        topicStats[topic].total += 1;
+                        if (ans.isCorrect) topicStats[topic].correct += 1;
+                    });
+                });
+            }
+
             return {
                 id: t._id,
                 title: t.title,
@@ -631,10 +825,16 @@ async function getMyTests(req, res) {
                 durationMinutes: t.durationMinutes,
                 status: t.status,
                 createdAt: t.createdAt,
+                startedAt: t.startedAt || att?.startedAt || null,
+                expiresAt: t.expiresAt || null,
+                submittedAt: att?.submittedAt || null,
+                evaluatedAt: att?.evaluatedAt || null,
+                evaluationStatus,
                 score: att ? att.score : null,
                 totalScore: att ? att.totalScore : null,
                 percentage: att ? att.percentage : null,
                 attemptId: att ? att._id : null,
+                topicStats,
             };
         });
 
@@ -736,6 +936,84 @@ async function getTestResult(req, res) {
     }
 }
 
+/**
+ * REPORT QUESTION ISSUE
+ */
+async function reportQuestionIssue(req, res) {
+    try {
+        const { id } = req.params;
+        const { questionId, note } = req.body;
+
+        if (!questionId || !note || !note.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "questionId and a non-empty note are required",
+            });
+        }
+
+        const test = await Test.findOne({ _id: id, userId: req.user._id }).select("_id");
+        if (!test) {
+            return res.status(404).json({
+                success: false,
+                message: "Test not found",
+            });
+        }
+
+        const report = await QuestionReport.create({
+            questionId,
+            testId: test._id,
+            userId: req.user._id,
+            note: note.trim(),
+        });
+
+        return res.status(201).json({
+            success: true,
+            report: {
+                id: report._id,
+                questionId: report.questionId,
+                note: report.note,
+                createdAt: report.createdAt,
+            },
+        });
+    } catch (error) {
+        console.error("Report question issue error:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to submit question report",
+        });
+    }
+}
+
+/**
+ * DELETE TEST (Remove assessment and associated attempts)
+ */
+async function deleteTest(req, res) {
+    try {
+        const { id } = req.params;
+        const test = await Test.findOneAndDelete({ _id: id, userId: req.user._id });
+        if (!test) {
+            return res.status(404).json({
+                success: false,
+                message: "Test not found",
+            });
+        }
+
+        await Attempt.deleteMany({ testId: test._id, userId: req.user._id });
+        await QuestionReport.deleteMany({ testId: test._id, userId: req.user._id });
+
+        return res.status(200).json({
+            success: true,
+            message: "Assessment deleted",
+        });
+    } catch (error) {
+        console.error("Delete test error:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to delete assessment",
+        });
+    }
+}
+
 module.exports = {
     generateTest,
     getTestById,
@@ -744,4 +1022,6 @@ module.exports = {
     submitTest,
     getMyTests,
     getTestResult,
+    reportQuestionIssue,
+    deleteTest,
 };

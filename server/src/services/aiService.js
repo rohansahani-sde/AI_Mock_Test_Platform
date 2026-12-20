@@ -23,6 +23,28 @@ async function generateMCQ({
     return response.data;
 }
 
+async function generateMCQBatch({
+    role,
+    difficulty,
+    topic,
+    count = 5,
+}) {
+    const response = await axios.post(
+        `${AI_SERVICE_URL}/ai/generate-mcq-batch`,
+        {
+            role,
+            difficulty,
+            topic,
+            count,
+        },
+        {
+            timeout: 90000,
+        }
+    );
+
+    return response.data;
+}
+
 async function generateDSA({
     role,
     difficulty,
@@ -79,6 +101,7 @@ async function verifySolution({ code, language = "python", testCases, timeoutSec
 
 module.exports = {
     generateMCQ,
+    generateMCQBatch,
     generateDSA,
     executeCode,
     verifySolution,

@@ -3,4 +3,5 @@ uvicorn
 python-dotenv
 langchain
 langchain-openai
+langchain_groq
 pydantic

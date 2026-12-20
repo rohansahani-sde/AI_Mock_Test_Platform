@@ -1,13 +1,13 @@
-import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
-import Navbar from './components/Navbar';
+import Navbar from './components/dashboard/AppNavbar';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import Landing from './pages/Landing';
 import CreateTest from './pages/CreateTest';
+import TestStartPage from './pages/TestStartPage';
 import TakeTest from './pages/TakeTest';
 import TestResult from './pages/TestResult';
 
@@ -43,6 +43,14 @@ export default function App() {
               />
               <Route
                 path="/test/:id"
+                element={
+                  <ProtectedRoute>
+                    <TestStartPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/test/:id/session"
                 element={
                   <ProtectedRoute>
                     <TakeTest />

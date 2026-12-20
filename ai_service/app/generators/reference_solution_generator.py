@@ -117,11 +117,14 @@ def normalize_code(code: str) -> str:
 def generate_reference_solution(
     question: DSAQuestion,
 ):
+    import json
+
     llm = create_llm()
 
     structured_llm = llm.with_structured_output(
         ReferenceSolution,
         method="json_schema",
+        include_raw=True,
     )
 
     prompt = f"""
@@ -146,7 +149,17 @@ Examples:
 {question.examples}
 """
 
-    result = structured_llm.invoke(prompt)
+    response = structured_llm.invoke(prompt)
+    result = response.get("parsed")
+
+    if result is None:
+        raw_msg = response.get("raw")
+        raw_text = raw_msg.content if hasattr(raw_msg, "content") else str(raw_msg)
+        data = json.loads(raw_text)
+        if isinstance(data, dict) and "properties" in data and isinstance(data["properties"], dict):
+            data = data["properties"]
+        result = ReferenceSolution.model_validate(data)
+
     result.code = normalize_code(result.code)
 
     return result

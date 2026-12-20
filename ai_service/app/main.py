@@ -1,8 +1,12 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from app.generators.mcq_generator import generate_mcq
+from app.generators.mcq_generator import generate_mcq, generate_mcq_batch
 from app.generators.dsa_generator import generate_dsa
+from app.generators.reference_solution_generator import generate_reference_solution
+from app.services.deterministic_test_generator import generate_basic_test_cases
+from app.services.test_verification_service import verify_test_case
+from app.models.test_case import DSATestCase
 
 from app.executors.code_executor import execute_code
 
@@ -17,6 +21,12 @@ class MCQRequest(BaseModel):
     role: str
     difficulty: str
     topic: str
+
+class MCQBatchRequest(BaseModel):
+    role: str
+    difficulty: str
+    topic: str
+    count: int = 5
 
 class DSARequest(BaseModel):
     role: str
@@ -70,6 +80,26 @@ def generate_mcq_endpoint(request: MCQRequest):
 
 
 
+@app.post("/ai/generate-mcq-batch")
+def generate_mcq_batch_endpoint(request: MCQBatchRequest):
+    try:
+        questions = generate_mcq_batch(
+            role=request.role,
+            difficulty=request.difficulty,
+            topic=request.topic,
+            count=request.count,
+        )
+        return {
+            "success": True,
+            "questions": [q.model_dump() for q in questions],
+        }
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=str(error),
+        )
+
+
 @app.post("/ai/generate-dsa")
 def generate_dsa_endpoint(request: DSARequest):
     try:
@@ -78,10 +108,41 @@ def generate_dsa_endpoint(request: DSARequest):
             difficulty=request.difficulty,
             topic=request.topic,
         )
-        
+        shown_cases = [
+            {
+                "input": ex.input,
+                "expected_output": ex.output,
+                "is_hidden": False,
+            }
+            for ex in (question.examples or [])[:3]
+        ]
+
+        hidden_cases = []
+        try:
+            ref_sol = generate_reference_solution(question)
+            raw_inputs = generate_basic_test_cases(question, count=12)
+            for tc_input in raw_inputs:
+                try:
+                    verified = verify_test_case(
+                        question=question,
+                        reference_solution=ref_sol,
+                        test_case=DSATestCase(input=tc_input, expected_output="", is_hidden=True),
+                    )
+                    hidden_cases.append({
+                        "input": verified.input,
+                        "expected_output": verified.expected_output,
+                        "is_hidden": True,
+                    })
+                except Exception:
+                    continue
+        except Exception as hidden_err:
+            print(f"Hidden test generation skipped: {hidden_err}")
+
+        q_dict = question.model_dump()
+        q_dict["test_cases"] = shown_cases + hidden_cases[:12]
         return {
             "success": True,
-            "question": question.model_dump(),
+            "question": q_dict,
         }
     except Exception as error:
         raise HTTPException(
@@ -164,4 +225,4 @@ def verify_solution_endpoint(request: VerifySolutionRequest):
         raise HTTPException(
             status_code=500,
             detail=str(error),
-        )
+        )

@@ -3,7 +3,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAssessment } from '../hooks/useAssessment';
 import { useStartAssessment } from '../hooks/useStartAssessment';
 import FocusHeader from '../components/start/FocusHeader';
-import TestOverview from '../components/start/TestOverview';
 import SectionBreakdown from '../components/start/SectionBreakdown';
 import RulesList from '../components/start/RulesList';
 import StartNotice from '../components/start/StartNotice';
@@ -53,50 +52,70 @@ export default function TestStartPage() {
     );
   }
 
+  const metrics = [
+    ['Duration', `${assessment.durationMinutes} min`],
+    ['Questions', String(assessment.totalQuestions)],
+    ['Total points', `${assessment.totalPoints} pts`],
+  ];
+
   return (
-    <div className="min-h-screen bg-[var(--surface-canvas)]">
+    <div className="min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)]">
       <FocusHeader />
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-24 sm:pb-6 space-y-4">
-        <header className="pb-3 border-b border-[var(--border-subtle)] flex flex-wrap items-baseline justify-between gap-2">
-          <h1 className="text-lg font-semibold text-[var(--text-primary)] tracking-tight">
-            {assessment.title}
-          </h1>
-          <p className="text-xs font-medium text-[var(--text-secondary)]">
-            {assessment.modeLabel}
-          </p>
-        </header>
+      <div className="bg-[var(--brand-forest)] text-[var(--brand-cream)]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h1 className="font-display text-3xl sm:text-4xl tracking-tight">
+              {assessment.title}
+            </h1>
+            <p className="text-sm text-[var(--brand-orange)] font-medium">
+              {assessment.modeLabel}
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start pb-3 border-b border-[var(--border-subtle)]">
-          <TestOverview
-            durationMinutes={assessment.durationMinutes}
-            totalQuestions={assessment.totalQuestions}
-            totalPoints={assessment.totalPoints}
-          />
-
-          <SectionBreakdown sections={assessment.sections} />
+          <dl className="grid grid-cols-3 gap-4 border-t border-[#F4F1E8]/15 pt-4">
+            {metrics.map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-xs text-[#F4F1E8]/65">{label}</dt>
+                <dd className="font-display text-2xl sm:text-3xl mt-0.5">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
+      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-          <RulesList hasDsa={assessment.hasDsa} />
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-24 sm:pb-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+          <div className="md:col-span-7 space-y-5">
+            <SectionBreakdown sections={assessment.sections} />
+            <div className="rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
+              <RulesList hasDsa={assessment.hasDsa} />
+            </div>
+          </div>
 
-          <div className="space-y-4 md:pt-2">
-            <StartNotice
-              status={assessment.status}
-              minutesRemaining={assessment.minutesRemaining}
-              answeredCount={assessment.answeredCount}
-              totalQuestions={assessment.totalQuestions}
-            />
+          <div className="md:col-span-5">
+            <div className="rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 space-y-4">
+              <h2 className="font-display text-xl text-[var(--text-primary)]">
+                Ready to begin?
+              </h2>
 
-            <EnvironmentNotice hasDsa={assessment.hasDsa} />
+              <StartNotice
+                status={assessment.status}
+                minutesRemaining={assessment.minutesRemaining}
+                answeredCount={assessment.answeredCount}
+                totalQuestions={assessment.totalQuestions}
+              />
 
-            <StartActions
-              status={assessment.status}
-              durationMinutes={assessment.durationMinutes}
-              starting={starting}
-              startError={startError}
-              onStart={() => startOrResume(assessment.status)}
-            />
+              <EnvironmentNotice hasDsa={assessment.hasDsa} />
+
+              <StartActions
+                status={assessment.status}
+                durationMinutes={assessment.durationMinutes}
+                starting={starting}
+                startError={startError}
+                onStart={() => startOrResume(assessment.status)}
+              />
+            </div>
           </div>
         </div>
       </main>

@@ -14,7 +14,7 @@ export default function FilterBar({
   roles = [],
 }) {
   const controlClass =
-    'h-8 px-2.5 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[13px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)] focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] transition-colors duration-150';
+    'h-9 pl-3 pr-7 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[13px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--brand-forest)] focus-visible:ring-2 focus-visible:ring-[var(--brand-orange)] transition-colors duration-150';
 
   return (
     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">

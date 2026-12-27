@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { Target, Clock, Timer, Layers, Code2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useResultData } from '../hooks/useResultData';
 import { useQuestionFilter } from '../hooks/useQuestionFilter';
 import ResultHeader from '../components/result/ResultHeader';
@@ -11,19 +11,23 @@ import QuestionCard from '../components/result/QuestionCard';
 
 function ResultSkeleton() {
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6" aria-busy="true" aria-label="Loading assessment result">
-      <div className="result-surface p-6 space-y-3 animate-pulse">
-        <div className="h-4 w-36 bg-slate-200 rounded" />
-        <div className="h-7 w-72 bg-slate-200 rounded" />
-        <div className="h-3 w-48 bg-slate-200 rounded" />
+    <div className="min-h-screen bg-[var(--surface-page)]" aria-busy="true" aria-label="Loading assessment result">
+      <div className="bg-[var(--brand-forest)]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-3">
+          <div className="h-4 w-36 rounded bg-[#F4F1E8]/15 animate-pulse" />
+          <div className="h-9 w-72 rounded bg-[#F4F1E8]/15 animate-pulse" />
+          <div className="h-4 w-48 rounded bg-[#F4F1E8]/15 animate-pulse" />
+        </div>
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="result-surface p-4 h-20 animate-pulse bg-slate-100" />
-        ))}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="result-surface p-4 h-20 animate-pulse" />
+          ))}
+        </div>
+        <div className="result-surface p-5 h-36 animate-pulse" />
+        <div className="result-surface p-5 h-52 animate-pulse" />
       </div>
-      <div className="result-surface p-5 h-36 animate-pulse bg-slate-100" />
-      <div className="result-surface p-5 h-52 animate-pulse bg-slate-100" />
     </div>
   );
 }
@@ -67,22 +71,22 @@ export default function TestResult() {
 
   if (error || !data) {
     return (
-      <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-4">
-        <div className="result-surface p-6 space-y-3">
-          <AlertCircle className="w-8 h-8 text-rose-600 mx-auto" aria-hidden="true" />
-          <h1 className="text-base font-semibold text-slate-900">Unable to load result</h1>
-          <p className="text-xs text-slate-600">{error || 'Assessment result not found.'}</p>
+      <div className="min-h-screen bg-[var(--surface-page)] flex items-center justify-center p-4">
+        <div className="max-w-md w-full result-surface p-6 text-center space-y-3">
+          <AlertCircle className="w-8 h-8 text-[var(--semantic-incorrect-text)] mx-auto" aria-hidden="true" />
+          <h1 className="font-display text-2xl text-[var(--text-primary)]">Unable to load result</h1>
+          <p className="text-sm text-[var(--text-secondary)]">{error || 'Assessment result not found.'}</p>
           <div className="flex items-center justify-center gap-3 pt-2">
             <button
               type="button"
               onClick={retry}
-              className="px-3.5 py-2 rounded-[var(--radius-surface)] bg-[#0052FF] hover:bg-[#0047E0] text-white text-xs font-medium cursor-pointer"
+              className="px-4 py-2 rounded-full bg-[var(--brand-orange)] hover:bg-[var(--brand-orange-hover)] text-[var(--brand-forest)] text-xs font-bold cursor-pointer"
             >
               Retry
             </button>
             <Link
               to="/dashboard"
-              className="px-3.5 py-2 rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium"
+              className="px-4 py-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs font-medium"
             >
               Back to Dashboard
             </Link>
@@ -95,101 +99,98 @@ export default function TestResult() {
   const { test, attempt, stats, topicBreakdown, weakestTopic } = data;
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)] pb-12">
       <ResultHeader test={test} attempt={attempt} />
 
-      {/* Stats Row: only show applicable cards */}
-      <section aria-label="Assessment metrics" className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard
-          icon={Target}
-          label="Accuracy"
-          value={`${stats.correctCount} / ${stats.totalCount}`}
-          subtext={`${attempt.percentage}% overall`}
-        />
-        <StatCard
-          icon={Clock}
-          label="Time taken"
-          value={`${stats.timeTakenMinutes} min`}
-          subtext={`of ${test.durationMinutes || stats.timeTakenMinutes} min limit`}
-        />
-        <StatCard
-          icon={Timer}
-          label="Avg time / question"
-          value={`${stats.avgMinutesPerQuestion} min`}
-          subtext={`${stats.totalCount} questions`}
-        />
-        {hasDsa ? (
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+        {/* Metrics row */}
+        <section aria-label="Assessment metrics" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <StatCard
-            icon={Code2}
-            label="DSA solved"
-            value={`${stats.dsaCorrect} / ${data.dsaQuestions.length}`}
-            subtext={`${stats.topicCount} topics covered`}
+            label="Accuracy"
+            value={`${stats.correctCount} / ${stats.totalCount}`}
+            subtext={`${attempt.percentage}% overall`}
           />
-        ) : (
           <StatCard
-            icon={Layers}
-            label="Topics"
-            value={`${stats.topicCount}`}
-            subtext="Subject areas tested"
+            label="Time taken"
+            value={`${stats.timeTakenMinutes} min`}
+            subtext={`of ${test.durationMinutes || stats.timeTakenMinutes} min limit`}
           />
-        )}
-      </section>
-
-      {/* Insights Panel */}
-      <TopicBreakdown topics={topicBreakdown} weakestTopic={weakestTopic} />
-
-      {/* Question Review Section */}
-      <section aria-label="Question review" className="space-y-4">
-        <div className="space-y-3">
-          <h2 className="text-base font-semibold text-slate-900">Question Review</h2>
-          <QuestionFilter
-            statusFilter={statusFilter}
-            onStatusChange={setStatusFilter}
-            typeFilter={typeFilter}
-            onTypeChange={setTypeFilter}
-            hasDsa={hasDsa}
-            counts={stats}
-            allExpanded={allExpanded}
-            onToggleExpandAll={toggleExpandAll}
+          <StatCard
+            label="Avg time / question"
+            value={`${stats.avgMinutesPerQuestion} min`}
+            subtext={`${stats.totalCount} questions`}
           />
-        </div>
+          {hasDsa ? (
+            <StatCard
+              label="DSA solved"
+              value={`${stats.dsaCorrect} / ${data.dsaQuestions.length}`}
+              subtext={`${stats.topicCount} topics covered`}
+            />
+          ) : (
+            <StatCard
+              label="Topics"
+              value={`${stats.topicCount}`}
+              subtext="Subject areas tested"
+            />
+          )}
+        </section>
 
-        <QuestionNavigator questions={questions} onJumpTo={handleJumpTo} />
+        {/* Topic Breakdown + What to practice next */}
+        <TopicBreakdown topics={topicBreakdown} weakestTopic={weakestTopic} test={test} />
 
-        {filteredQuestions.length === 0 ? (
-          <div className="result-surface p-8 text-center space-y-2">
-            <CheckCircle2 className="w-6 h-6 text-emerald-600 mx-auto" aria-hidden="true" />
-            <p className="text-sm font-medium text-slate-900">
-              {statusFilter === 'incorrect'
-                ? 'No incorrect answers — nice work.'
-                : `No ${statusFilter} questions in this assessment.`}
-            </p>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('all')}
-              className="text-xs font-medium text-[#0052FF] hover:underline cursor-pointer"
-            >
-              Show all questions
-            </button>
+        {/* Question Review Section */}
+        <section aria-label="Question review" className="space-y-4">
+          <div className="space-y-3">
+            <h2 className="font-display text-2xl text-[var(--text-primary)]">Question review</h2>
+            <QuestionFilter
+              statusFilter={statusFilter}
+              onStatusChange={setStatusFilter}
+              typeFilter={typeFilter}
+              onTypeChange={setTypeFilter}
+              hasDsa={hasDsa}
+              counts={stats}
+              allExpanded={allExpanded}
+              onToggleExpandAll={toggleExpandAll}
+            />
           </div>
-        ) : (
-          <div className="space-y-4">
-            {filteredQuestions.map((q) => {
-              const key = q.id || q.index;
-              return (
-                <QuestionCard
-                  key={key}
-                  question={q}
-                  expanded={Boolean(expandedMap[key])}
-                  onToggleExplanation={() => toggleExplanation(key)}
-                  isReported={Boolean(reportedIds[q.id])}
-                  onReportIssue={submitQuestionReport}
-                />
-              );
-            })}
-          </div>
-        )}
-      </section>
+
+          <QuestionNavigator questions={questions} onJumpTo={handleJumpTo} />
+
+          {filteredQuestions.length === 0 ? (
+            <div className="result-surface p-8 text-center space-y-2">
+              <CheckCircle2 className="w-6 h-6 text-[var(--semantic-correct-text)] mx-auto" aria-hidden="true" />
+              <p className="text-sm font-medium text-[var(--text-primary)]">
+                {statusFilter === 'incorrect'
+                  ? 'No incorrect answers — nice work.'
+                  : `No ${statusFilter} questions in this assessment.`}
+              </p>
+              <button
+                type="button"
+                onClick={() => setStatusFilter('all')}
+                className="text-xs font-semibold text-[var(--brand-forest)] underline underline-offset-4 cursor-pointer"
+              >
+                Show all questions
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {filteredQuestions.map((q) => {
+                const key = q.id || q.index;
+                return (
+                  <QuestionCard
+                    key={key}
+                    question={q}
+                    expanded={Boolean(expandedMap[key])}
+                    onToggleExplanation={() => toggleExplanation(key)}
+                    isReported={Boolean(reportedIds[q.id])}
+                    onReportIssue={submitQuestionReport}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

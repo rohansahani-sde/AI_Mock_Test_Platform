@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 
 export default function StartActions({
   status,
@@ -15,7 +16,7 @@ export default function StartActions({
     : 'Start assessment';
 
   return (
-    <div className="space-y-3 pt-2">
+    <div className="space-y-2.5 pt-2 border-t border-[var(--border-subtle)]">
       <div aria-live="polite">
         {startError && (
           <p
@@ -27,29 +28,21 @@ export default function StartActions({
         )}
       </div>
 
-      {/* Desktop inline actions */}
-      <div className="hidden sm:flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            disabled={starting}
-            onClick={onStart}
-            className="px-4 py-2 rounded-[var(--radius-control)] bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white text-[13px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
-          >
-            {buttonLabel}
-          </button>
-
-          <Link
-            to="/dashboard"
-            className="px-3.5 py-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
-          >
-            Back to dashboard
-          </Link>
-        </div>
+      {/* Desktop stacked actions */}
+      <div className="hidden sm:flex flex-col gap-2.5">
+        <button
+          type="button"
+          disabled={starting}
+          onClick={onStart}
+          className="w-full py-2.5 px-4 rounded-full bg-[var(--brand-orange)] hover:bg-[var(--brand-orange-hover)] text-[var(--brand-forest)] text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+        >
+          <span>{buttonLabel}</span>
+          {!starting && <ArrowRight className="w-4 h-4" aria-hidden="true" />}
+        </button>
 
         {!isResume && (
-          <p className="text-xs text-[var(--text-muted)]">
-            {durationMinutes}-min timer starts on click.
+          <p className="text-xs text-[var(--text-muted)] text-center">
+            The {durationMinutes}-minute timer starts when you click Start.
           </p>
         )}
       </div>
@@ -61,20 +54,20 @@ export default function StartActions({
             type="button"
             disabled={starting}
             onClick={onStart}
-            className="flex-1 py-2 px-3.5 rounded-[var(--radius-control)] bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white text-[13px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+            className="flex-1 py-2.5 px-4 rounded-full bg-[var(--brand-orange)] hover:bg-[var(--brand-orange-hover)] text-[var(--brand-forest)] text-sm font-bold transition-colors duration-150 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
             {buttonLabel}
           </button>
           <Link
             to="/dashboard"
-            className="py-2 px-3 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[13px] font-medium text-[var(--text-secondary)]"
+            className="py-2.5 px-3.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[13px] font-medium text-[var(--text-secondary)]"
           >
             Back
           </Link>
         </div>
         {!isResume && (
           <p className="text-[11px] text-[var(--text-muted)] text-center">
-            The {durationMinutes}-minute timer starts when you select Start assessment.
+            The {durationMinutes}-minute timer starts when you tap Start.
           </p>
         )}
       </div>

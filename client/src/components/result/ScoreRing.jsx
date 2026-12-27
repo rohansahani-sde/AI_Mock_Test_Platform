@@ -6,7 +6,7 @@ export default function ScoreRing({ percentage = 0, score = 0, totalScore = 0, q
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (clamped / 100) * circumference;
 
-  const ringColor = qualified ? '#15803D' : '#B91C1C';
+  const ringColor = qualified ? '#86EFAC' : '#F28C52';
 
   return (
     <div className="flex items-center gap-4">
@@ -24,7 +24,7 @@ export default function ScoreRing({ percentage = 0, score = 0, totalScore = 0, q
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#E2E8F0"
+            stroke="rgba(244, 241, 232, 0.16)"
             strokeWidth={strokeWidth}
           />
           <circle
@@ -39,14 +39,14 @@ export default function ScoreRing({ percentage = 0, score = 0, totalScore = 0, q
             strokeLinecap="round"
           />
         </svg>
-        <span className="absolute text-base font-mono-nolig font-semibold text-slate-900">
+        <span className="absolute text-base font-mono-nolig font-bold text-[#F4F1E8]">
           {clamped}%
         </span>
       </div>
 
       <div className="text-left">
-        <div className="text-xs font-medium text-slate-500">Total score</div>
-        <div className="text-sm font-mono-nolig font-semibold text-slate-900">
+        <div className="text-xs text-[#F4F1E8]/65">Total score</div>
+        <div className="text-sm font-mono-nolig font-semibold text-[#F4F1E8]">
           {score} / {totalScore} pts
         </div>
       </div>

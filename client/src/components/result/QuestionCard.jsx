@@ -163,7 +163,7 @@ export default function QuestionCard({
             <button
               type="button"
               onClick={() => setShowReportForm((v) => !v)}
-              className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-800 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] rounded px-1.5 py-0.5"
+              className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer rounded px-1.5 py-0.5"
             >
               <Flag className="w-3 h-3" aria-hidden="true" />
               <span>Report an issue with this question</span>
@@ -188,7 +188,7 @@ export default function QuestionCard({
               value={reportNote}
               onChange={(e) => setReportNote(e.target.value)}
               placeholder="Write a brief note..."
-              className="w-full px-3 py-2 text-xs bg-white border border-[var(--border-subtle)] rounded-[var(--radius-surface)] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0052FF]"
+              className="w-full px-3 py-2 text-xs bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-[var(--radius-control)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--brand-forest)]"
               required
             />
             {reportError && (
@@ -205,7 +205,7 @@ export default function QuestionCard({
               <button
                 type="submit"
                 disabled={submittingReport || !reportNote.trim()}
-                className="px-3 py-1 rounded-[var(--radius-surface)] bg-[#0052FF] hover:bg-[#0047E0] text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full bg-[var(--brand-orange)] hover:bg-[var(--brand-orange-hover)] text-[var(--brand-forest)] text-xs font-bold disabled:opacity-50 cursor-pointer"
               >
                 {submittingReport ? 'Submitting...' : 'Submit report'}
               </button>

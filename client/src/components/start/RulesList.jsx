@@ -14,9 +14,9 @@ export default function RulesList({ hasDsa }) {
   }
 
   return (
-    <section aria-label="Assessment rules" className="py-2 space-y-1.5">
-      <h2 className="text-[13px] font-semibold text-[var(--text-primary)]">Rules</h2>
-      <ul className="list-disc pl-5 space-y-1 text-[13px] text-[var(--text-secondary)] leading-snug">
+    <section aria-label="Assessment rules" className="space-y-2.5">
+      <h2 className="font-display text-lg text-[var(--text-primary)]">Rules</h2>
+      <ul className="list-disc pl-5 space-y-1.5 text-[13px] text-[var(--text-secondary)] leading-relaxed">
         {rules.map((rule) => (
           <li key={rule}>{rule}</li>
         ))}

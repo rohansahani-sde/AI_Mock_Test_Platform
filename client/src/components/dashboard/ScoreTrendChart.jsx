@@ -10,11 +10,12 @@ export default function ScoreTrendChart({ points = [] }) {
     );
   }
 
-  const width = 420;
+  const width = 460;
   const height = 120;
   const padX = 24;
+  const padRight = 10;
   const padY = 14;
-  const plotW = width - padX * 2;
+  const plotW = width - padX - padRight;
   const plotH = height - padY * 2;
   const stepX = plotW / Math.max(1, points.length - 1);
 
@@ -50,7 +51,7 @@ export default function ScoreTrendChart({ points = [] }) {
               <line
                 x1={padX}
                 y1={y}
-                x2={width - padX}
+                x2={width - padRight}
                 y2={y}
                 stroke="var(--border-subtle)"
                 strokeWidth="1"
@@ -77,13 +78,13 @@ export default function ScoreTrendChart({ points = [] }) {
           strokeLinejoin="round"
         />
 
-        {coords.map((c) => (
+        {coords.map((c, idx) => (
           <circle
             key={c.id}
             cx={c.x}
             cy={c.y}
-            r="3"
-            fill="var(--surface-card)"
+            r={idx === coords.length - 1 ? 4 : 3}
+            fill={idx === coords.length - 1 ? 'var(--brand-orange)' : 'var(--surface-card)'}
             stroke="var(--accent-primary)"
             strokeWidth="2"
           >

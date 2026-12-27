@@ -1,91 +1,125 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Calistoga", serif;
+  --font-serif: "Calistoga", Georgia, serif;
+  --font-display: "Calistoga", Georgia, serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
 
-  --color-canvas: #F6F7F9;
-  --color-surface: #FFFFFF;
-  --color-surface-muted: #F1F3F6;
-  --color-border-subtle: #E2E5EB;
-  --color-border-strong: #CBD2DC;
-  --color-slate-headline: #111418;
-  --color-text-primary: #111418;
-  --color-text-secondary: #4B5563;
-  --color-text-muted: #6B7280;
-  --color-electric-50: #EEF2FF;
-  --color-electric-100: #E0E7FF;
-  --color-electric-500: #254EDB;
-  --color-electric-600: #1D40B8;
-  --color-electric-700: #163394;
-  --color-accent: #254EDB;
-  --color-accent-hover: #1D40B8;
-  --color-correct-bg: #ECFDF5;
-  --color-correct-border: #A7F3D0;
-  --color-correct-text: #047857;
-  --color-warn-bg: #FFFBEB;
-  --color-warn-border: #FDE68A;
-  --color-warn-text: #B45309;
-  --color-incorrect-bg: #FEF2F2;
-  --color-incorrect-border: #FECACA;
-  --color-incorrect-text: #B91C1C;
-  --radius-card: 0.5rem;
+  /* Brand Palette */
+  --color-forest: #10291F;
+  --color-forest-soft: #1D4535;
+  --color-forest-deep: #0B1F18;
+  --color-cream: #F4F1E8;
+  --color-cream-muted: #EAE5D6;
+  --color-card: #FFFDF8;
+  --color-orange: #F28C52;
+  --color-orange-hover: #FFA873;
+
+  /* Surface & Border Tokens */
+  --color-canvas: #F4F1E8;
+  --color-surface: #FFFDF8;
+  --color-surface-muted: #EAE5D6;
+  --color-border-subtle: #DDD6C3;
+  --color-border-strong: #C9BFA6;
+
+  /* Text Tokens */
+  --color-text-primary: #10291F;
+  --color-text-secondary: #46584F;
+  --color-text-muted: #6C7870;
+
+  /* Accent Tokens */
+  --color-accent: #F28C52;
+  --color-accent-hover: #FFA873;
+  --color-accent-ink: #10291F;
+
+  /* Semantic Status Tokens */
+  --color-correct-bg: #E6F2EB;
+  --color-correct-border: #B2D4C0;
+  --color-correct-text: #1B5E3F;
+  --color-warn-bg: #FCF1DF;
+  --color-warn-border: #E8C794;
+  --color-warn-text: #8C4E0E;
+  --color-incorrect-bg: #FBEAE8;
+  --color-incorrect-border: #E7B8B2;
+  --color-incorrect-text: #9E2A2B;
+
+  --radius-card: 0.75rem;
 }
 
 :root {
-  --surface-canvas: #F6F7F9;
-  --surface-card: #FFFFFF;
-  --surface-muted: #F1F3F6;
-  --border-subtle: #E2E5EB;
-  --border-strong: #CBD2DC;
-  --text-primary: #111418;
-  --text-secondary: #4B5563;
-  --text-muted: #6B7280;
-  --accent-primary: #254EDB;
-  --accent-primary-hover: #1D40B8;
-  --semantic-correct-bg: #ECFDF5;
-  --semantic-correct-border: #A7F3D0;
-  --semantic-correct-text: #047857;
-  --semantic-warn-bg: #FFFBEB;
-  --semantic-warn-border: #FDE68A;
-  --semantic-warn-text: #B45309;
-  --semantic-incorrect-bg: #FEF2F2;
-  --semantic-incorrect-border: #FECACA;
-  --semantic-incorrect-text: #B91C1C;
-  --radius-surface: 8px;
-  --radius-control: 6px;
+  --brand-forest: #10291F;
+  --brand-forest-soft: #1D4535;
+  --brand-forest-deep: #0B1F18;
+  --brand-cream: #F4F1E8;
+  --brand-cream-muted: #EAE5D6;
+  --brand-card: #FFFDF8;
+  --brand-orange: #F28C52;
+  --brand-orange-hover: #FFA873;
+
+  --surface-page: #F4F1E8;
+  --surface-canvas: #F4F1E8;
+  --surface-card: #FFFDF8;
+  --surface-muted: #EAE5D6;
+
+  --border-subtle: #DDD6C3;
+  --border-strong: #C9BFA6;
+
+  --text-primary: #10291F;
+  --text-secondary: #46584F;
+  --text-muted: #6C7870;
+
+  --accent-primary: #10291F;
+  --accent-primary-hover: #1D4535;
+  --accent-cta: #F28C52;
+  --accent-cta-hover: #FFA873;
+
+  --semantic-correct-bg: #E6F2EB;
+  --semantic-correct-border: #B2D4C0;
+  --semantic-correct-text: #1B5E3F;
+  --semantic-warn-bg: #FCF1DF;
+  --semantic-warn-border: #E8C794;
+  --semantic-warn-text: #8C4E0E;
+  --semantic-incorrect-bg: #FBEAE8;
+  --semantic-incorrect-border: #E7B8B2;
+  --semantic-incorrect-text: #9E2A2B;
+
+  --radius-surface: 12px;
+  --radius-control: 10px;
 }
 
 @layer base {
   * {
-    border-color: #E2E8F0;
+    border-color: var(--border-subtle);
   }
 
   body {
-    background-color: #FAFAFA;
-    color: #0F172A;
+    background-color: var(--surface-page);
+    color: var(--text-primary);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100vh;
-    selection-background-color: #0052FF;
-    selection-color: #FFFFFF;
   }
 
   ::selection {
-    background-color: #0052FF;
-    color: #FFFFFF;
+    background-color: var(--brand-orange);
+    color: var(--brand-forest);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-orange);
+    outline-offset: 2px;
   }
 }
 
-/* Typography helper classes */
+/* Typography helpers */
 .font-display {
   font-family: "Calistoga", Georgia, serif;
 }
 
 .font-mono-code {
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
 }
 
 .font-mono-nolig {
@@ -94,48 +128,28 @@
   font-feature-settings: "liga" 0, "calt" 0;
 }
 
-.result-surface {
+/* Shared surface utilities */
+.result-surface,
+.bento-card {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-surface);
 }
 
-/* Subtle modern SaaS background grid */
-.bg-subtle-grid {
-  background-image: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-/* Premium Bento Card utilities */
-.bento-card {
-  background-color: #FFFFFF;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: 1rem;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.bento-card:hover {
-  border-color: rgba(0, 82, 255, 0.25);
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
-}
-
 .bento-card-interactive {
   cursor: pointer;
-  background-color: #FFFFFF;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: 1rem;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-surface);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .bento-card-interactive:hover {
-  transform: translateY(-2px);
-  border-color: rgba(0, 82, 255, 0.3);
-  box-shadow: 0 12px 24px -6px rgba(0, 82, 255, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+  border-color: var(--border-strong);
+  background-color: #FFFFFF;
 }
 
-/* Subtle modern scrollbar */
+/* Subtle scrollbar aligned with cream palette */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -146,10 +160,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #C9BFA6;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #A99E83;
 }

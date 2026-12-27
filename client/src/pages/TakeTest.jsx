@@ -390,21 +390,22 @@ export default function TakeTest() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#FAFAFA]">
-        <div className="w-8 h-8 border-3 border-[#0052FF] border-t-transparent rounded-full animate-spin"></div>
-        <p className="text-slate-500 font-medium text-xs font-mono">Preparing assessment environment...</p>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[var(--surface-page)]">
+        <div className="w-8 h-8 border-2 border-[var(--brand-forest)] border-t-[var(--brand-orange)] rounded-full animate-spin"></div>
+        <p className="text-[var(--text-secondary)] font-medium text-xs font-mono">Preparing assessment environment...</p>
       </div>
     );
   }
 
   if (!test) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
-        <div className="max-w-xl mx-auto py-16 text-center space-y-3">
-          <p className="text-rose-600 font-semibold text-sm">Assessment not found or expired.</p>
+      <div className="min-h-screen flex items-center justify-center bg-[var(--surface-page)] p-4">
+        <div className="max-w-md w-full rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 text-center space-y-3">
+          <h1 className="font-display text-2xl text-[var(--text-primary)]">Assessment unavailable</h1>
+          <p className="text-sm text-[var(--text-secondary)]">This assessment could not be found or has expired.</p>
           <button
             onClick={() => navigate('/dashboard')}
-            className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold"
+            className="px-4 py-2 rounded-full bg-[var(--brand-orange)] hover:bg-[var(--brand-orange-hover)] text-[var(--brand-forest)] text-xs font-bold cursor-pointer"
           >
             Return to Dashboard
           </button>
@@ -416,90 +417,61 @@ export default function TakeTest() {
   // ── Ready Screen ────────────────────────────────────────────────────────────
   if (!testStarted) {
     const durationMins = Math.round((pendingDurationRef.current || 0) / 60);
-    const formatBadge = {
-      MCQ: { label: 'MCQ Only', icon: FileQuestion, color: 'text-sky-700 bg-sky-50 border-sky-200' },
-      DSA: { label: 'Only DSA', icon: Code2, color: 'text-indigo-700 bg-indigo-50 border-indigo-200' },
-      MCQ_DSA: { label: 'MCQ + DSA', icon: Layers, color: 'text-[#0052FF] bg-blue-50 border-blue-200' },
-    }[test.testType] || { label: test.testType, icon: FileQuestion, color: 'text-slate-600 bg-slate-100 border-slate-200' };
-    const FormatIcon = formatBadge.icon;
+    const formatLabel = {
+      MCQ: 'MCQ Only',
+      DSA: 'Only DSA',
+      MCQ_DSA: 'MCQ + DSA',
+    }[test.testType] || test.testType;
 
     return (
-      <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center p-3 sm:p-4">
-        <div className="w-full max-w-lg">
-          {/* Card */}
-          <div className="bg-white border border-slate-200 rounded-2xl shadow-lg overflow-hidden">
-            {/* Top accent */}
-            <div className="h-1 w-full bg-[#0052FF]" />
-
-            <div className="p-5 sm:p-6 space-y-4">
-              {/* Icon + Title */}
-              <div className="text-center space-y-2">
-                <div className="w-11 h-11 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center mx-auto">
-                  <ShieldCheck className="w-5 h-5 text-[#0052FF]" />
-                </div>
-                <div>
-                  <h1 className="text-lg font-bold text-slate-900 font-sans leading-snug">{test.title}</h1>
-                  <p className="text-xs text-slate-500 mt-0.5">Review the details below before you begin</p>
-                </div>
+      <div className="min-h-screen bg-[var(--surface-page)] flex items-center justify-center p-4">
+        <div className="w-full max-w-lg rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-card)] overflow-hidden">
+          <div className="bg-[var(--brand-forest)] text-[var(--brand-cream)] px-6 py-5 space-y-1">
+            <h1 className="font-display text-2xl leading-snug">{test.title}</h1>
+            <p className="text-xs text-[#F4F1E8]/70">{formatLabel} · Review the details below before you begin</p>
+          </div>
+          <div className="p-6 space-y-4">
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="p-3 rounded-[var(--radius-control)] bg-[var(--surface-page)] border border-[var(--border-subtle)]">
+                <p className="text-[11px] font-medium text-[var(--text-muted)]">Role</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)] truncate">{test.role}</p>
               </div>
-
-              {/* Metadata grid */}
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider font-mono">Role</p>
-                  <p className="text-sm font-bold text-slate-900 truncate">{test.role}</p>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider font-mono">Difficulty</p>
-                  <p className="text-sm font-bold text-slate-900">{test.difficulty}</p>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider font-mono">Questions</p>
-                  <p className="text-sm font-bold text-slate-900">{test.questionIds?.length || 0} Questions</p>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider font-mono">Duration</p>
-                  <p className="text-sm font-bold text-slate-900">{durationMins} minutes</p>
-                </div>
+              <div className="p-3 rounded-[var(--radius-control)] bg-[var(--surface-page)] border border-[var(--border-subtle)]">
+                <p className="text-[11px] font-medium text-[var(--text-muted)]">Difficulty</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{test.difficulty}</p>
               </div>
-
-              {/* Format badge */}
-              <div className="flex justify-center">
-                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${formatBadge.color}`}>
-                  <FormatIcon className="w-3.5 h-3.5" />
-                  {formatBadge.label}
-                </span>
+              <div className="p-3 rounded-[var(--radius-control)] bg-[var(--surface-page)] border border-[var(--border-subtle)]">
+                <p className="text-[11px] font-medium text-[var(--text-muted)]">Questions</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{test.questionIds?.length || 0} Questions</p>
               </div>
-
-              {/* Rules */}
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1">
-                <p className="text-xs font-bold text-amber-800 flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5" />
-                  Before you start
-                </p>
-                <ul className="space-y-0.5 text-xs text-amber-700 list-disc list-inside">
-                  <li>The timer starts the moment you click <strong>Start Assessment</strong></li>
-                  <li>Do not refresh the page — your progress is auto-saved</li>
-                  <li>Submitting early is allowed via the Submit button</li>
-                </ul>
+              <div className="p-3 rounded-[var(--radius-control)] bg-[var(--surface-page)] border border-[var(--border-subtle)]">
+                <p className="text-[11px] font-medium text-[var(--text-muted)]">Duration</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{durationMins} minutes</p>
               </div>
-
-              {/* CTA */}
-              <button
-                onClick={handleStartTest}
-                className="w-full py-2.5 rounded-xl bg-[#0052FF] hover:bg-[#0047E0] active:scale-[0.99] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Zap className="w-4 h-4 fill-current" />
-                Start Assessment
-              </button>
-
-              <button
-                onClick={() => navigate('/dashboard')}
-                className="w-full text-xs text-slate-400 hover:text-slate-600 transition-colors cursor-pointer text-center"
-              >
-                ← Back to Dashboard
-              </button>
             </div>
+            <div className="bg-[var(--semantic-warn-bg)] border border-[var(--semantic-warn-border)] rounded-[var(--radius-control)] p-3 space-y-1 text-xs text-[var(--semantic-warn-text)]">
+              <p className="font-semibold flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                Before you start
+              </p>
+              <ul className="space-y-0.5 list-disc list-inside">
+                <li>The timer starts the moment you click Start Assessment</li>
+                <li>Your progress is auto-saved in your browser</li>
+                <li>Submitting early is allowed via the Submit button</li>
+              </ul>
+            </div>
+            <button
+              onClick={handleStartTest}
+              className="w-full py-2.5 rounded-full bg-[var(--brand-orange)] hover:bg-[var(--brand-orange-hover)] text-[var(--brand-forest)] font-bold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            >
+              Start Assessment
+            </button>
+            <button
+              onClick={() => navigate('/dashboard')}
+              className="w-full text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer text-center"
+            >
+              Back to Dashboard
+            </button>
           </div>
         </div>
       </div>
@@ -510,27 +482,27 @@ export default function TakeTest() {
   const monacoLanguage = LANGUAGES.find((l) => l.value === currentLang)?.monacoLang || 'python';
 
   return (
-    <div className="h-screen overflow-hidden bg-[#FAFAFA] flex flex-col selection:bg-[#0052FF] selection:text-white">
+    <div className="h-screen overflow-hidden bg-[var(--surface-page)] text-[var(--text-primary)] flex flex-col selection:bg-[var(--brand-orange)] selection:text-[var(--brand-forest)]">
       {/* Top Test Header Bar (with inline Question Selector) */}
-      <header className="shrink-0 z-30 bg-white border-b border-slate-200 px-3 sm:px-5 py-2">
+      <header className="shrink-0 z-30 bg-[var(--brand-forest)] text-[var(--brand-cream)] border-b border-[#F4F1E8]/10 px-3 sm:px-5 py-2">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="min-w-0">
-              <h1 className="text-sm font-bold text-slate-900 truncate">
+              <h1 className="text-sm font-semibold truncate">
                 {test.title}
               </h1>
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-mono">
-                <span className="text-[#0052FF] font-semibold">{test.role}</span>
-                <span>•</span>
+              <div className="flex items-center gap-1.5 text-[11px] text-[#F4F1E8]/70 font-mono">
+                <span className="text-[var(--brand-orange)] font-semibold">{test.role}</span>
+                <span>·</span>
                 <span>{test.difficulty}</span>
-                <span>•</span>
+                <span>·</span>
                 <span>Q{currentIndex + 1}/{totalQuestions}</span>
               </div>
             </div>
           </div>
 
           {/* Inline Question Selector Palette */}
-          <div className="hidden md:flex items-center gap-1 overflow-x-auto px-2">
+          <div className="hidden md:flex items-center gap-1 overflow-x-auto px-2" aria-label="Question navigator">
             {test.questionIds.map((q, idx) => {
               const isCurrent = idx === currentIndex;
               const qAns = answers[q._id];
@@ -543,11 +515,13 @@ export default function TakeTest() {
                 <button
                   key={q._id}
                   onClick={() => setCurrentIndex(idx)}
-                  className={`w-7 h-7 rounded-lg text-xs font-mono font-bold transition-all flex items-center justify-center shrink-0 cursor-pointer ${isCurrent
-                    ? 'bg-[#0052FF] text-white shadow-xs ring-2 ring-[#0052FF]/20'
+                  aria-label={`Question ${idx + 1}${isAnswered ? ' answered' : ''}`}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  className={`w-7 h-7 rounded-md text-xs font-mono font-bold transition-colors flex items-center justify-center shrink-0 cursor-pointer ${isCurrent
+                    ? 'bg-[var(--brand-orange)] text-[var(--brand-forest)]'
                     : isAnswered
-                      ? 'bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100'
-                      : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                      ? 'bg-[#254A3A] text-[#C8E6D4] border border-[#3B6B56] hover:bg-[#2F5A47]'
+                      : 'bg-[#F4F1E8]/10 text-[#F4F1E8]/80 hover:bg-[#F4F1E8]/20'
                     }`}
                 >
                   {idx + 1}
@@ -559,26 +533,52 @@ export default function TakeTest() {
           {/* Countdown Timer & Submit */}
           <div className="flex items-center gap-2.5 shrink-0">
             <div
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-mono font-bold text-xs ${timeLeftSeconds !== null && timeLeftSeconds < 300
-                ? 'bg-rose-50 border-rose-300 text-rose-700 animate-pulse'
-                : 'bg-slate-50 border-slate-200 text-slate-800'
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border font-mono font-bold text-xs ${timeLeftSeconds !== null && timeLeftSeconds < 300
+                ? 'bg-[#3D1D1E] border-[#9E2A2B] text-[#FCA5A5]'
+                : 'bg-[#F4F1E8]/10 border-[#F4F1E8]/15 text-[var(--brand-cream)]'
                 }`}
             >
-              <Clock className="w-3.5 h-3.5 text-slate-500" />
+              <Clock className="w-3.5 h-3.5 text-[var(--brand-orange)]" aria-hidden="true" />
               <span>{formatTimer(timeLeftSeconds)}</span>
             </div>
 
             <button
               onClick={() => setShowSubmitModal(true)}
-              className="px-3 py-1.5 rounded-lg bg-[#0052FF] hover:bg-[#0047E0] text-white font-semibold text-xs shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-1.5 rounded-full bg-[var(--brand-orange)] hover:bg-[var(--brand-orange-hover)] text-[var(--brand-forest)] font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
             >
-              <Send className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Submit Test</span>
+              <Send className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Submit</span>
               <span className="sm:hidden">Submit</span>
             </button>
           </div>
         </div>
       </header>
+
+      {/* Mobile question navigator */}
+      <div className="md:hidden shrink-0 flex items-center gap-1 overflow-x-auto bg-[var(--brand-forest-deep)] px-3 py-1.5 border-b border-[#F4F1E8]/10">
+        {test.questionIds.map((q, idx) => {
+          const isCurrent = idx === currentIndex;
+          const qAns = answers[q._id];
+          const isAnswered =
+            q.type === 'MCQ'
+              ? qAns?.selectedOption !== null && qAns?.selectedOption !== undefined
+              : qAns?.code && qAns.code.trim().length > 20;
+          return (
+            <button
+              key={q._id}
+              onClick={() => setCurrentIndex(idx)}
+              className={`w-7 h-7 rounded-md text-xs font-mono font-bold flex items-center justify-center shrink-0 cursor-pointer ${isCurrent
+                ? 'bg-[var(--brand-orange)] text-[var(--brand-forest)]'
+                : isAnswered
+                  ? 'bg-[#254A3A] text-[#C8E6D4]'
+                  : 'bg-[#F4F1E8]/10 text-[#F4F1E8]/75'
+                }`}
+            >
+              {idx + 1}
+            </button>
+          );
+        })}
+      </div>
 
       {/* Main Question Workspace Body */}
       <main className="flex-1 min-h-0 max-w-7xl w-full mx-auto p-3 sm:p-4 overflow-hidden">
@@ -589,41 +589,41 @@ export default function TakeTest() {
             <div className="bento-card p-5 sm:p-6 flex flex-col justify-between overflow-y-auto">
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-xs font-semibold font-mono">
-                    <FileQuestion className="w-3.5 h-3.5" />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold font-mono text-[var(--text-secondary)]">
+                    <FileQuestion className="w-3.5 h-3.5 text-[var(--brand-orange)]" aria-hidden="true" />
                     Question {currentIndex + 1}
                   </span>
 
                   {currentQuestion.topics?.length > 0 && (
-                    <span className="text-xs text-slate-500 font-mono">
+                    <span className="text-xs text-[var(--text-muted)] font-mono">
                       {currentQuestion.topics.join(', ')}
                     </span>
                   )}
                 </div>
 
-                <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-relaxed font-sans">
+                <h2 className="text-base sm:text-lg font-semibold text-[var(--text-primary)] leading-relaxed font-sans">
                   {currentQuestion.title}
                 </h2>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 text-xs text-slate-400 font-mono">
-                Multiple Choice • Single Correct Answer
+              <div className="pt-4 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)] font-mono">
+                Multiple Choice · Single Correct Answer
               </div>
             </div>
 
             {/* Right: Options */}
             <div className="bento-card p-5 sm:p-6 flex flex-col overflow-y-auto">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider font-mono">
+                <span className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider font-mono">
                   Select an option
                 </span>
                 {currentAnswer?.selectedOption !== null && currentAnswer?.selectedOption !== undefined && (
                   <button
                     type="button"
                     onClick={() => handleSelectOption(null)}
-                    className="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer font-mono"
+                    className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 cursor-pointer font-mono"
                   >
-                    <RotateCcw className="w-3 h-3" />
+                    <RotateCcw className="w-3 h-3" aria-hidden="true" />
                     <span>Clear Response</span>
                   </button>
                 )}
@@ -633,24 +633,26 @@ export default function TakeTest() {
                 {currentQuestion.options?.map((optionText, optIdx) => {
                   const isSelected = currentAnswer?.selectedOption === optIdx;
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={optIdx}
                       onClick={() => handleSelectOption(optIdx)}
-                      className={`cursor-pointer p-3.5 rounded-xl border transition-all flex items-start gap-3 ${isSelected
-                        ? 'border-[#0052FF] bg-blue-50/30 ring-1 ring-[#0052FF]/30 text-slate-900 shadow-2xs font-medium'
-                        : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700 hover:bg-slate-50/60'
+                      aria-pressed={isSelected}
+                      className={`w-full text-left cursor-pointer p-3.5 rounded-[var(--radius-control)] border transition-colors flex items-start gap-3 ${isSelected
+                        ? 'border-[var(--brand-forest)] bg-[var(--surface-muted)] text-[var(--text-primary)] font-medium'
+                        : 'border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:bg-white'
                         }`}
                     >
                       <div
-                        className={`w-5 h-5 rounded-full border flex items-center justify-center text-xs font-bold font-mono shrink-0 mt-0.5 ${isSelected
-                          ? 'border-[#0052FF] bg-[#0052FF] text-white'
-                          : 'border-slate-300 text-slate-500 bg-slate-50'
+                        className={`w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold font-mono shrink-0 ${isSelected
+                          ? 'border-[var(--brand-forest)] bg-[var(--brand-forest)] text-[var(--brand-orange)]'
+                          : 'border-[var(--border-strong)] text-[var(--text-secondary)] bg-[var(--surface-page)]'
                           }`}
                       >
                         {String.fromCharCode(65 + optIdx)}
                       </div>
                       <span className="text-xs sm:text-sm leading-relaxed">{optionText}</span>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -667,24 +669,24 @@ export default function TakeTest() {
             <div className="w-full lg:w-[var(--left-w)] h-full min-h-0 flex flex-col">
               <div className="bento-card p-5 space-y-5 h-full overflow-y-auto">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-semibold font-mono">
-                    <Code2 className="w-3.5 h-3.5" />
-                    Algorithm Challenge
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold font-mono text-[var(--text-secondary)]">
+                    <Code2 className="w-3.5 h-3.5 text-[var(--brand-orange)]" aria-hidden="true" />
+                    Coding Challenge
                   </span>
-                  <span className="text-xs font-bold text-slate-600 font-mono">
+                  <span className="text-xs font-semibold text-[var(--text-secondary)] font-mono">
                     {currentQuestion?.difficulty}
                   </span>
                 </div>
 
                 <div>
-                  <h2 className="text-lg sm:text-xl font-bold text-slate-900 font-sans">
+                  <h2 className="font-display text-xl text-[var(--text-primary)]">
                     {currentQuestion?.title}
                   </h2>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {currentQuestion?.topics?.map((topic, i) => (
                       <span
                         key={i}
-                        className="px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-mono text-slate-700 border border-slate-200"
+                        className="px-2 py-0.5 rounded-md bg-[var(--surface-muted)] text-[11px] font-mono text-[var(--text-secondary)] border border-[var(--border-subtle)]"
                       >
                         {topic}
                       </span>
@@ -692,17 +694,17 @@ export default function TakeTest() {
                   </div>
                 </div>
 
-                <div className="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed font-sans">
+                <div className="text-xs sm:text-sm text-[var(--text-primary)] whitespace-pre-line leading-relaxed font-sans">
                   {currentQuestion?.description}
                 </div>
 
                 {/* Constraints */}
                 {currentQuestion?.constraints?.length > 0 && (
-                  <div className="space-y-2 pt-3 border-t border-slate-100">
-                    <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider font-mono">
+                  <div className="space-y-2 pt-3 border-t border-[var(--border-subtle)]">
+                    <h3 className="text-xs font-semibold text-[var(--text-primary)] uppercase tracking-wider font-mono">
                       Constraints
                     </h3>
-                    <ul className="list-disc list-inside space-y-1 text-xs text-slate-600 font-mono">
+                    <ul className="list-disc list-inside space-y-1 text-xs text-[var(--text-secondary)] font-mono">
                       {currentQuestion.constraints.map((c, i) => (
                         <li key={i}>{c}</li>
                       ))}
@@ -712,25 +714,25 @@ export default function TakeTest() {
 
                 {/* Examples */}
                 {currentQuestion?.examples?.length > 0 && (
-                  <div className="space-y-3 pt-3 border-t border-slate-100">
-                    <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider font-mono">
+                  <div className="space-y-3 pt-3 border-t border-[var(--border-subtle)]">
+                    <h3 className="text-xs font-semibold text-[var(--text-primary)] uppercase tracking-wider font-mono">
                       Examples
                     </h3>
                     {currentQuestion.examples.map((ex, i) => (
                       <div
                         key={i}
-                        className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5 text-xs font-mono"
+                        className="bg-[var(--surface-page)] border border-[var(--border-subtle)] rounded-[var(--radius-control)] p-3 space-y-1.5 text-xs font-mono"
                       >
                         <div>
-                          <span className="text-slate-500 font-sans font-semibold">Input: </span>
-                          <span className="text-slate-900 font-bold">{ex.input}</span>
+                          <span className="text-[var(--text-muted)] font-sans font-semibold">Input: </span>
+                          <span className="text-[var(--text-primary)] font-semibold">{ex.input}</span>
                         </div>
                         <div>
-                          <span className="text-slate-500 font-sans font-semibold">Output: </span>
-                          <span className="text-emerald-700 font-bold">{ex.output}</span>
+                          <span className="text-[var(--text-muted)] font-sans font-semibold">Output: </span>
+                          <span className="text-[var(--semantic-correct-text)] font-semibold">{ex.output}</span>
                         </div>
                         {ex.explanation && (
-                          <div className="text-slate-500 font-sans text-[11px] pt-1 border-t border-slate-200">
+                          <div className="text-[var(--text-secondary)] font-sans text-[11px] pt-1 border-t border-[var(--border-subtle)]">
                             {ex.explanation}
                           </div>
                         )}
@@ -750,21 +752,22 @@ export default function TakeTest() {
               title="Drag left or right to resize"
               className="hidden lg:flex w-2.5 cursor-col-resize items-center justify-center shrink-0 group select-none touch-none"
             >
-              <div className="w-1 h-10 rounded-full bg-slate-200 group-hover:bg-[#0052FF] transition-colors" />
+              <div className="w-1 h-10 rounded-full bg-[var(--border-strong)] group-hover:bg-[var(--brand-orange)] transition-colors" />
             </div>
 
             {/* Right Panel: Code Workspace & Terminal */}
             <div className="flex-1 min-w-0 h-full min-h-0 flex flex-col">
               <div ref={rightPanelRef} className="bento-card h-full flex flex-col overflow-hidden">
                 {/* Editor Toolbar */}
-                <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-slate-200 bg-slate-50/80">
+                <div className="flex items-center justify-between gap-3 px-4 py-2 border-b border-[var(--border-subtle)] bg-[var(--surface-muted)]/60">
                   <div className="flex items-center gap-2">
-                    <Cpu className="w-4 h-4 text-slate-600" />
-                    <span className="text-xs font-semibold text-slate-700 font-mono">Language:</span>
+                    <Cpu className="w-4 h-4 text-[var(--text-secondary)]" aria-hidden="true" />
+                    <span className="text-xs font-semibold text-[var(--text-secondary)] font-mono">Language:</span>
                     <select
                       value={currentLang}
                       onChange={(e) => handleLanguageSwitch(e.target.value)}
-                      className="bg-white border border-slate-200 text-slate-900 text-xs font-medium rounded-lg px-2.5 py-1 focus:outline-none focus:border-[#0052FF] cursor-pointer shadow-2xs font-mono"
+                      aria-label="Programming language"
+                      className="bg-[var(--surface-card)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-xs font-medium rounded-md px-2.5 py-1 focus:outline-none focus:border-[var(--brand-forest)] cursor-pointer font-mono"
                     >
                       {LANGUAGES.map((l) => (
                         <option key={l.value} value={l.value}>{l.label}</option>
@@ -776,12 +779,12 @@ export default function TakeTest() {
                     onClick={() => handleRunCode()}
                     disabled={runningCode}
                     title="Run against all 15 test cases (or custom input)"
-                    className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="px-4 py-1.5 rounded-full bg-[var(--brand-forest)] hover:bg-[var(--brand-forest-soft)] text-[var(--brand-cream)] font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {runningCode ? (
-                      <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <div className="w-3.5 h-3.5 border-2 border-[var(--brand-cream)] border-t-transparent rounded-full animate-spin" />
                     ) : (
-                      <Play className="w-3.5 h-3.5 fill-current" />
+                      <Play className="w-3 h-3 fill-current text-[var(--brand-orange)]" aria-hidden="true" />
                     )}
                     <span>{runningCode ? 'Running…' : (runMode === 'custom' ? 'Run Custom' : 'Run Tests')}</span>
                   </button>
@@ -800,32 +803,32 @@ export default function TakeTest() {
                   />
                 </div>
 
-                {/* LeetCode-style Draggable Resizer */}
+                {/* Draggable Resizer */}
                 <div
                   onPointerDown={handleVerticalPointerDown}
                   onPointerMove={handleVerticalPointerMove}
                   onPointerUp={handlePointerUp}
                   onPointerCancel={handlePointerUp}
                   title="Drag up or down to resize"
-                  className="h-2.5 bg-slate-100 hover:bg-blue-50 border-t border-slate-200 cursor-row-resize flex items-center justify-center shrink-0 transition-colors select-none touch-none group"
+                  className="h-2.5 bg-[var(--surface-muted)] border-t border-[var(--border-subtle)] cursor-row-resize flex items-center justify-center shrink-0 transition-colors select-none touch-none group"
                 >
-                  <div className="w-10 h-1 rounded-full bg-slate-300 group-hover:bg-[#0052FF] transition-colors" />
+                  <div className="w-10 h-1 rounded-full bg-[var(--border-strong)] group-hover:bg-[var(--brand-orange)] transition-colors" />
                 </div>
 
                 {/* Test Cases & Custom Input Panel */}
                 <div
                   style={{ height: `${testPanelHeight}px` }}
-                  className="bg-slate-50 shrink-0 overflow-y-auto"
+                  className="bg-[var(--surface-page)] shrink-0 overflow-y-auto"
                 >
                   {/* Mode Tabs */}
-                  <div className="flex items-center justify-between px-3.5 py-2 border-b border-slate-200 bg-white sticky top-0 z-10">
+                  <div className="flex items-center justify-between px-3.5 py-2 border-b border-[var(--border-subtle)] bg-[var(--surface-card)] sticky top-0 z-10">
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => setRunMode('testcases')}
                         className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${runMode === 'testcases'
-                            ? 'bg-slate-900 text-white'
-                            : 'text-slate-600 hover:bg-slate-100'
+                            ? 'bg-[var(--brand-forest)] text-[var(--brand-cream)]'
+                            : 'text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]'
                           }`}
                       >
                         Testcase
@@ -834,8 +837,8 @@ export default function TakeTest() {
                         type="button"
                         onClick={() => setRunMode('result')}
                         className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${runMode === 'result'
-                            ? 'bg-slate-900 text-white'
-                            : 'text-slate-600 hover:bg-slate-100'
+                            ? 'bg-[var(--brand-forest)] text-[var(--brand-cream)]'
+                            : 'text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]'
                           }`}
                       >
                         <span>Test Result</span>
@@ -850,24 +853,24 @@ export default function TakeTest() {
                         type="button"
                         onClick={() => setRunMode('custom')}
                         className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${runMode === 'custom'
-                            ? 'bg-slate-900 text-white'
-                            : 'text-slate-600 hover:bg-slate-100'
+                            ? 'bg-[var(--brand-forest)] text-[var(--brand-cream)]'
+                            : 'text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]'
                           }`}
                       >
                         Custom Input
                       </button>
                     </div>
-                    <span className="text-[11px] font-mono text-slate-500 hidden sm:inline">
+                    <span className="text-[11px] font-mono text-[var(--text-muted)] hidden sm:inline">
                       {runMode === 'custom' ? 'Manual stdin' : 'Sample + Hidden'}
                     </span>
                   </div>
 
                   {/* Custom Input Mode */}
                   {runMode === 'custom' && (
-                    <div className="space-y-3">
+                    <div className="p-3.5 space-y-3">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <label className="text-[11px] font-semibold text-slate-700 font-mono">
+                          <label className="text-[11px] font-semibold text-[var(--text-secondary)] font-mono">
                             Custom Input (stdin):
                           </label>
                           <textarea
@@ -877,11 +880,11 @@ export default function TakeTest() {
                               setCustomInputs((prev) => ({ ...prev, [currentQId]: e.target.value }))
                             }
                             placeholder={currentQuestion?.examples?.[0]?.input || 'Enter custom test input...'}
-                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0052FF] resize-y"
+                            className="w-full px-3 py-2 bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-md text-xs font-mono text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--brand-forest)] resize-y"
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[11px] font-semibold text-slate-700 font-mono">
+                          <label className="text-[11px] font-semibold text-[var(--text-secondary)] font-mono">
                             Expected Output (optional):
                           </label>
                           <textarea
@@ -891,7 +894,7 @@ export default function TakeTest() {
                               setCustomExpectedOutputs((prev) => ({ ...prev, [currentQId]: e.target.value }))
                             }
                             placeholder="Optional: compare against expected stdout"
-                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0052FF] resize-y"
+                            className="w-full px-3 py-2 bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-md text-xs font-mono text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--brand-forest)] resize-y"
                           />
                         </div>
                       </div>
@@ -1067,8 +1070,8 @@ export default function TakeTest() {
                   {currentRunOutput && currentRunOutput.mode !== 'testcases' && (
                     <div className="m-3.5 rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
                       <div className="flex items-center justify-between px-3 py-2 border-b border-slate-200 bg-slate-50">
-                        <div className="flex items-center gap-1.5 text-xs text-slate-700 font-semibold font-mono">
-                          <Terminal className="w-3.5 h-3.5 text-[#0052FF]" />
+                        <div className="flex items-center gap-1.5 text-xs text-[var(--text-primary)] font-semibold font-mono">
+                          <Terminal className="w-3.5 h-3.5 text-[var(--brand-orange)]" aria-hidden="true" />
                           <span>Custom Execution Output</span>
                         </div>
                         <div className="flex items-center gap-2">
@@ -1132,49 +1135,49 @@ export default function TakeTest() {
 
       {/* Confirmation Submit Modal */}
       {showSubmitModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-md w-full shadow-xl space-y-5">
+        <div role="dialog" aria-modal="true" aria-labelledby="submit-modal-title" className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+          <div className="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-2xl p-6 max-w-md w-full space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-amber-500" />
-                Submit Assessment?
+              <h3 id="submit-modal-title" className="font-display text-2xl text-[var(--text-primary)]">
+                Submit assessment?
               </h3>
               <button
                 onClick={() => setShowSubmitModal(false)}
-                className="text-slate-400 hover:text-slate-700 p-1"
+                aria-label="Close dialog"
+                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 cursor-pointer rounded"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              You have answered <strong className="text-emerald-700 font-mono">{answeredCount}</strong> out of{' '}
-              <strong className="text-slate-900 font-mono">{totalQuestions}</strong> questions. Once submitted, your answers will be automatically evaluated by the assessment engine.
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              You have answered <strong className="text-[var(--semantic-correct-text)] font-mono">{answeredCount}</strong> out of{' '}
+              <strong className="text-[var(--text-primary)] font-mono">{totalQuestions}</strong> questions. Once submitted, your answers will be evaluated automatically.
             </p>
 
             <div className="flex items-center justify-end gap-2.5 pt-2">
               <button
                 onClick={() => setShowSubmitModal(false)}
                 disabled={submitting}
-                className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold"
+                className="px-4 py-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs font-semibold cursor-pointer"
               >
-                Continue Assessment
+                Continue test
               </button>
 
               <button
                 onClick={handleSubmit}
                 disabled={submitting}
-                className="px-4 py-2 rounded-xl bg-[#0052FF] hover:bg-[#0047E0] text-white text-xs font-bold shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-full bg-[var(--brand-orange)] hover:bg-[var(--brand-orange-hover)] text-[var(--brand-forest)] text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 {submitting ? (
                   <>
-                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                    <span>Grading Assessment...</span>
+                    <div className="w-3.5 h-3.5 border-2 border-[var(--brand-forest)] border-t-transparent rounded-full animate-spin"></div>
+                    <span>Submitting...</span>
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Confirm & Submit</span>
+                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                    <span>Confirm & submit</span>
                   </>
                 )}
               </button>

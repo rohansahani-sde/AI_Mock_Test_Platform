@@ -52,7 +52,7 @@ function CodeBlock({ language, codeText }) {
           type="button"
           onClick={handleCopy}
           aria-label="Copy code snippet"
-          className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] rounded px-1.5 py-0.5 cursor-pointer"
+          className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded px-1.5 py-0.5 cursor-pointer"
         >
           {copied ? (
             <>

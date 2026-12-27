@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/dashboard/AppNavbar';
@@ -10,12 +11,22 @@ import CreateTest from './pages/CreateTest';
 import TestStartPage from './pages/TestStartPage';
 import TakeTest from './pages/TakeTest';
 import TestResult from './pages/TestResult';
+import NotFound from './pages/NotFound';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="min-h-screen bg-[#FAFAFA] text-[#0F172A] flex flex-col antialiased selection:bg-[#0052FF] selection:text-white">
+        <ScrollToTop />
+        <div className="min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)] flex flex-col antialiased selection:bg-[var(--brand-orange)] selection:text-[var(--brand-forest)]">
           <Navbar />
           <div className="">
             <Routes>
@@ -66,8 +77,8 @@ export default function App() {
                 }
               />
 
-              {/* Catch-all redirect */}
-              <Route path="*" element={<Navigate to="/" replace />} />
+              {/* Catch-all 404 */}
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </div>
         </div>

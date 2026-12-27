@@ -3,6 +3,9 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Terminal, ChevronDown, LogOut } from 'lucide-react';
 
+const focusRing = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F28C52]';
+const orange = `rounded-full bg-[#F28C52] px-4 py-1.5 text-[13px] font-bold text-[#10291F] transition-colors hover:bg-[#FFA873] ${focusRing}`;
+
 export default function AppNavbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -12,9 +15,7 @@ export default function AppNavbar() {
 
   useEffect(() => {
     const handleOutside = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
-        setMenuOpen(false);
-      }
+      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
     };
     const handleEsc = (e) => {
       if (e.key === 'Escape') setMenuOpen(false);
@@ -40,26 +41,22 @@ export default function AppNavbar() {
   const initial = displayName ? displayName.trim().charAt(0).toUpperCase() : 'U';
 
   return (
-    <header className="sticky top-0 z-40 w-full h-14 border-b border-[var(--border-subtle)] bg-[var(--surface-card)]">
-      <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 h-14 w-full border-b border-[#F4F1E8]/10 bg-[#10291F] text-[#F4F1E8]">
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
-          <Link
-            to={user ? '/dashboard' : '/'}
-            className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] rounded-[var(--radius-control)]"
-          >
-            <Terminal className="w-4 h-4 text-[var(--accent-primary)]" aria-hidden="true" />
+          <Link to={user ? '/' : '/'} className={`flex items-center gap-2 rounded text-base font-bold ${focusRing}`}>
+            <Terminal className="h-4 w-4 text-[#F28C52]" aria-hidden="true" />
             <span>MockTest</span>
           </Link>
 
-          {user && (
-            <nav aria-label="Primary navigation" className="hidden sm:flex items-center gap-1">
+          {user && location.pathname !== '/dashboard' && (
+            <nav aria-label="Primary navigation" className="hidden items-center sm:flex">
               <Link
                 to="/dashboard"
-                className={`px-2.5 py-1.5 rounded-[var(--radius-control)] text-[13px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] ${
-                  location.pathname === '/dashboard'
-                    ? 'bg-[var(--surface-muted)] text-[var(--text-primary)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'
-                }`}
+                className={`rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors ${focusRing} ${location.pathname === '/dashboard'
+                  ? 'bg-[#F4F1E8]/15'
+                  : 'text-[#F4F1E8]/70 hover:bg-[#F4F1E8]/10 hover:text-[#F4F1E8]'
+                  }`}
               >
                 Dashboard
               </Link>
@@ -70,10 +67,7 @@ export default function AppNavbar() {
         {user ? (
           <div className="flex items-center gap-3">
             {location.pathname !== '/create' && (
-              <Link
-                to="/create"
-                className="px-3 py-1.5 rounded-[var(--radius-control)] bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white text-[13px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2"
-              >
+              <Link to="/create" className={orange}>
                 New Assessment
               </Link>
             )}
@@ -85,31 +79,36 @@ export default function AppNavbar() {
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
                 aria-label="User menu"
-                className="inline-flex items-center gap-1.5 px-2 py-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[13px] font-medium text-[var(--text-primary)] transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#F4F1E8]/20 py-1 pl-1 pr-2 transition-colors hover:bg-[#F4F1E8]/10 ${focusRing}`}
               >
-                <span className="w-6 h-6 rounded-full bg-[var(--surface-muted)] border border-[var(--border-subtle)] flex items-center justify-center text-xs font-medium text-[var(--text-primary)]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F4F1E8] text-xs font-bold text-[#10291F]">
                   {initial}
                 </span>
-                <ChevronDown className="w-3.5 h-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+                <ChevronDown className="h-3.5 w-3.5 text-[#F4F1E8]/60" aria-hidden="true" />
               </button>
 
               {menuOpen && (
-                <div
-                  role="menu"
-                  className="absolute right-0 mt-1.5 w-48 rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-card)] py-1 z-50"
-                >
+                <div role="menu" className="absolute right-0 z-50 mt-2 w-48 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] py-1 text-[var(--text-primary)] shadow-lg">
                   {displayName && (
-                    <div className="px-3 py-1.5 border-b border-[var(--border-subtle)] text-xs text-[var(--text-muted)] truncate">
+                    <div className="truncate border-b border-[var(--border-subtle)] px-3 py-1.5 text-xs text-[var(--text-muted)]">
                       {displayName}
                     </div>
                   )}
+                  <Link
+                    to="/dashboard"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] transition-colors hover:bg-[var(--surface-muted)] sm:hidden"
+                  >
+                    <span>Dashboard</span>
+                  </Link>
                   <button
                     type="button"
                     role="menuitem"
                     onClick={handleLogout}
-                    className="w-full px-3 py-1.5 text-left text-[13px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)] flex items-center gap-2 transition-colors duration-150 cursor-pointer"
+                    className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-[13px] transition-colors hover:bg-[var(--surface-muted)]"
                   >
-                    <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                    <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Log out</span>
                   </button>
                 </div>
@@ -117,17 +116,11 @@ export default function AppNavbar() {
             </div>
           </div>
         ) : (
-          <div className="flex items-center gap-2">
-            <Link
-              to="/login"
-              className="px-3 py-1.5 rounded-[var(--radius-control)] text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-150"
-            >
+          <div className="flex items-center gap-4">
+            <Link to="/login" className={`rounded text-[13px] font-medium text-[#F4F1E8]/75 hover:text-[#F4F1E8] ${focusRing}`}>
               Sign in
             </Link>
-            <Link
-              to="/register"
-              className="px-3 py-1.5 rounded-[var(--radius-control)] bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white text-[13px] font-medium transition-colors duration-150"
-            >
+            <Link to="/register" className={orange}>
               Create account
             </Link>
           </div>

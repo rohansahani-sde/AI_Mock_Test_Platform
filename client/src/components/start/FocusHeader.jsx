@@ -1,23 +1,24 @@
 import { Link } from 'react-router-dom';
-import { Terminal } from 'lucide-react';
+import { Terminal, ArrowLeft } from 'lucide-react';
 
 export default function FocusHeader() {
   return (
-    <header className="w-full h-14 border-b border-[var(--border-subtle)] bg-[var(--surface-card)]">
-      <div className="max-w-4xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
+    <header className="w-full h-14 border-b border-[#F4F1E8]/10 bg-[var(--brand-forest)] text-[var(--brand-cream)]">
+      <div className="max-w-5xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
         <Link
           to="/dashboard"
-          className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] rounded-[var(--radius-control)]"
+          className="flex items-center gap-2 text-base font-bold rounded"
         >
-          <Terminal className="w-4 h-4 text-[var(--accent-primary)]" aria-hidden="true" />
+          <Terminal className="w-4 h-4 text-[var(--brand-orange)]" aria-hidden="true" />
           <span>MockTest</span>
         </Link>
 
         <Link
           to="/dashboard"
-          className="text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-2.5 py-1.5 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#F4F1E8]/80 hover:text-[#F4F1E8] px-3 py-1.5 rounded-full border border-[#F4F1E8]/20 hover:bg-[#F4F1E8]/10 transition-colors duration-150"
         >
-          Back to dashboard
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Back to dashboard</span>
         </Link>
       </div>
     </header>
